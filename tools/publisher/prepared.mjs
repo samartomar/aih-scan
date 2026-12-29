@@ -23,7 +23,7 @@ export const AGENT_EFFORTS = Object.freeze(["low", "medium", "high", "xhigh", "m
 // such as `opus`, `default` or `claude-opus-latest` name whatever the CLI or account resolves.
 const AGENT_CLIENTS = Object.freeze({ claude_cli: "claude", kimi_cli: "kimi" });
 const KIMI_EFFORTS = Object.freeze(["low", "high", "max"]);
-const KIMI_VERSION = "2.7.2";
+const KIMI_VERSION = "2.11.1";
 const isAgentProvider = (provider) => Object.hasOwn(AGENT_CLIENTS, provider);
 const PINNED_CLAUDE_MODEL = /^claude-[a-z]+(?:-[0-9]+)+$/;
 // An explicit manifest revision, carried into identities and requests only when present.
@@ -117,7 +117,7 @@ export function validateManifest(bytes, expectedSha256) {
     if (assessment.skillspector !== undefined) {
       keys(assessment.skillspector, ["version", "wheelSha256"]);
       const reviewed = json(readRegular(fileURLToPath(staticArtifactUrl)));
-      need(/^2\.13\.7\+aih\.static\.1\.[a-f0-9]{64}$/.test(reviewed.version) && hash(reviewed.wheelSha256) &&
+      need(/^2\.14\.0\+aih\.static\.1\.[a-f0-9]{64}$/.test(reviewed.version) && hash(reviewed.wheelSha256) &&
         assessment.skillspector.version === reviewed.version && assessment.skillspector.wheelSha256 === reviewed.wheelSha256,
         "Unsupported reviewed static analyzer identity");
     }

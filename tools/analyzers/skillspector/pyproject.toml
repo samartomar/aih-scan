@@ -1,11 +1,11 @@
 [project]
 name = "aih-scan-skillspector"
 version = "0.0.0"
-description = "Pinned SkillSpector 2.13.7 runtime for aih-scan (not a package)."
+description = "Pinned SkillSpector 2.14.0 runtime for aih-scan (not a package)."
 requires-python = ">=3.12,<3.14"
-# Use the same v2.13.7 source commit for the standard runtime and maintenance wheel.
+# Use the same v2.14.0 source commit for the standard runtime and maintenance wheel.
 dependencies = [
-  "skillspector @ git+https://github.com/NVIDIA/SkillSpector@c323ad4c43e3c8f2de051572cc25b2711d11e648",
+  "skillspector @ git+https://github.com/NVIDIA/SkillSpector@507556b02a3025923859f9e6bc3b539d46ef8c4e",
 ]
 
 [tool.uv]

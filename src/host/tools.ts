@@ -34,12 +34,7 @@ export interface ToolFinding {
 
 /** Why a tool did not run. `not selected` is the caller's choice; the rest are failures. */
 export type NotRunReason =
-  | "not selected"
-  | "unavailable"
-  | "failed"
-  | "timeout"
-  | "refused"
-  | "cancelled";
+  "not selected" | "unavailable" | "failed" | "timeout" | "refused" | "cancelled";
 
 export type ToolRun =
   | Readonly<{

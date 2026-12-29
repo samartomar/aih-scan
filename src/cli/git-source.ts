@@ -22,8 +22,7 @@ function refuse(message: string): never {
 }
 
 export type ScanTarget =
-  | { readonly kind: "local" }
-  | { readonly kind: "git"; readonly repository: string };
+  { readonly kind: "local" } | { readonly kind: "git"; readonly repository: string };
 
 const unsupportedSource = "unsupported Git source; use an https:// URL or a GitHub owner/repo";
 const fullCommit = /^[0-9a-f]{40}$/;

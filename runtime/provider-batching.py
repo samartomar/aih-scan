@@ -431,7 +431,7 @@ def activate_batching():
 
 def main():
     source = Path(native.__file__)
-    expected = "1b9ed327894c2fb1af0ffd8055cf21dbb87eecef7a662c292b085ab20be6c0b0"
+    expected = "4d9b43c89f0ac80d41a727911da8dab2e2129c689ff12b2e3bcdaa28a9224c0b"
     if (len(sys.argv) < 3 or sys.argv[2] != "scan" or source.suffix != ".py"
             or sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != expected):
         raise RuntimeError("AI batching requires the reviewed SkillSpector runtime")

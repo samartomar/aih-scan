@@ -154,7 +154,9 @@ For Kimi Code CLI, set `provider` to `kimi_cli`, `model` to `kimi-for-coding`, a
 `effort` to `low`, `high` or `max`. The selected account must support the model and
 the chosen effort. Use the signed-in Kimi Code CLI and region described in
 [analyzer setup](analyzers.md#skillspector). Eligibility binds the exact provider, model
-and effort, and `client: { "name": "kimi", "version": "2.7.2" }`.
+and effort, and `client: { "name": "kimi", "version": "2.11.1" }`. Current publisher
+eligibility requires `2.11.1`; public readers also accept completed historical
+`adaptive-ssd/1` summaries recorded with `client.version` `"2.7.2"`.
 
 Select K3 with `model: "k3"` and `effort: "max"`. To group semantic security discovery
 (SSD) tasks, include the explicit profile in the assessment.
@@ -412,7 +414,7 @@ revalidates these exact records:
   "attempts": [{
     "receiptSha256": "<original local receipt SHA-256>",
     "summarySha256": "<original partial summary SHA-256>",
-    "analyzerVersion": "2.13.7",
+    "analyzerVersion": "2.14.0",
     "coverage": "partial",
     "reason": "failed"
   }]
@@ -574,7 +576,7 @@ carried by that package, and original summaries and SARIF. Only the output-only
 archive enters that process. The wheel and the original local source files stay with
 the operator. The signed summary records the analyzer version, and the reviewed
 candidate carries the wheel digest and receipt binding. Omit the object to use the
-standard 2.13.7 profile. TP4 and other AI controls are rejected in this static profile.
+standard 2.14.0 profile. TP4 and other AI controls are rejected in this static profile.
 
 ### Explicit TP4 maintenance capacity and producer transition
 
@@ -595,10 +597,10 @@ sources, chunks and bytes before requesting paid inference. No control is inferr
 ambient variables; all three capacities and exact artifact identity are explicit and
 bound into the resume configuration. The helper requires the exact reviewed wheel in
 `AIH_SCAN_SKILLSPECTOR_WHEEL`, verifies its installed payload before running/reusing a
-maintenance profile, and forwards only requested settings. Standard upstream 2.13.7 cannot
+maintenance profile, and forwards only requested settings. Standard upstream 2.14.0 cannot
 satisfy this profile: it retains a fixed finding capacity and does not emit the
-maintenance resolved-capacity metadata. The previous 2.13.3 and 2.13.4 maintenance wheels
-are not accepted for a new profile. Omitted profiles retain upstream defaults and existing
+maintenance resolved-capacity metadata. The previous 2.13.3, 2.13.4 and 2.13.7 maintenance
+wheels are not accepted for a new profile. Omitted profiles retain upstream defaults and existing
 configuration identities. Incomplete results, findings/scoring and ten-minute tool deadline
 are unchanged.
 

@@ -11,8 +11,8 @@ import {
 import { analyzerFinding, notRun, objectOf } from "./analyzer-report.js";
 import type { AssessItem, ToolAdapter, ToolContext, ToolFinding, ToolRun } from "./tools.js";
 
-/** The Cisco skill-scanner release Scan runs (PyPI `cisco-ai-skill-scanner==2.3.2`). */
-export const CISCO_VERSION = "2.3.2";
+/** The Cisco skill-scanner release Scan runs (PyPI `cisco-ai-skill-scanner==2.3.4`). */
+export const CISCO_VERSION = "2.3.4";
 /** Selects an exact `skill-scanner` executable, or `none` to disable it. */
 export const CISCO_VARIABLE = "AIH_SCAN_SKILL_SCANNER";
 
@@ -51,7 +51,11 @@ export function ciscoInvocation(
 
 const SEVERITIES = new Set(["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]);
 
-/** Turns one Cisco skill-scanner 2.3.2 JSON report into Scan's tool run (no confidence field upstream). */
+/**
+ * Turns one Cisco skill-scanner 2.3.4 JSON report into Scan's tool run (no confidence field upstream).
+ * Windows static/pipeline findings can use `\` separators; normalize them only when the raw string
+ * is not itself an item path so Scan's `/` inventory matches them and unknown paths still drop.
+ */
 export function ciscoRun(report: unknown, item: AssessItem): ToolRun {
   const document = objectOf(report);
   if (document === undefined || !Array.isArray(document.findings))
@@ -73,10 +77,13 @@ export function ciscoRun(report: unknown, item: AssessItem): ToolRun {
         : undefined;
     const title =
       typeof entry.title === "string" && entry.title.length > 0 ? entry.title : entry.rule_id;
+    const rawFile = typeof entry.file_path === "string" ? entry.file_path : undefined;
+    const file =
+      rawFile !== undefined && item.routed.has(rawFile) ? rawFile : rawFile?.replace(/\\/gu, "/");
     const finding = analyzerFinding(item, {
       ruleId: entry.rule_id,
       message: title,
-      file: entry.file_path,
+      file,
       line: entry.line_number,
       severity,
       confidence: undefined,

@@ -18,18 +18,19 @@ SARIF 2.1.0 findings, a short summary and a risk score.
 - **Results are addressed by content.** Each item's scan key is the Git tree hash of its
   folder, so identical bytes and modes share a key wherever they appear.
 
-`0.1.0` is the replacement package. Use its versioned Scan formats for new
-content assessments. [CHANGELOG.md](CHANGELOG.md) documents the replacement
-contract and links to the historical release records.
+`0.1.0` introduced the replacement content-assessment contract, and `0.1.5` continues
+on that same versioned contract (`aih-scan-*/1`, `aih-risk/1`, `aih-codes/1`). Use its
+versioned Scan formats for new content assessments. [CHANGELOG.md](CHANGELOG.md)
+documents `0.1.5` and the replacement contract and links to the historical release records.
 
 ## Install
 
 ```sh
-npm install --save-exact @aihq/scan@0.1.0
+npm install --save-exact @aihq/scan@0.1.5
 ```
 
 Node `>=24.15.0 <25 || >=26.12.1 <27`. The built-in aih-trust-lint baseline needs nothing
-else. SkillSpector 2.13.7 (primary) and the optional Cisco skill-scanner 2.3.2 run as
+else. SkillSpector 2.14.0 (primary) and the optional Cisco skill-scanner 2.3.4 run as
 installed native CLIs; [docs/analyzers.md](docs/analyzers.md) has the pinned installs.
 Without SkillSpector a scan still completes, reports SkillSpector as `not-run`
 (`unavailable`) and its coverage as `partial`.
@@ -120,7 +121,7 @@ tool mode and coverage to see what completed.
 aih-scan scan ./team-skills/reviewed-skill --mode ai --out ./scan-ai
 ```
 
-SkillSpector 2.13.7's optional `mcp` command exposes `scan_skill`. It scans a target
+SkillSpector 2.14.0's optional `mcp` command exposes `scan_skill`. It scans a target
 anew and requests the AI pass by default (`use_llm: true`). Use the saved-report
 command below to review an existing result.
 

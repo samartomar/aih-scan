@@ -163,7 +163,7 @@ export function alive(pid: number): boolean {
   return true;
 }
 
-/** A SkillSpector 2.13.7 JSON report in the upstream shape (fields as the real CLI writes them). */
+/** A SkillSpector 2.14.0 JSON report in the upstream shape (fields as the real CLI writes them). */
 export function skillSpectorReport(
   issues: readonly Record<string, unknown>[],
   overrides: Readonly<{
@@ -186,7 +186,7 @@ export function skillSpectorReport(
     suppressed_count: 0,
     suppressed: [],
     metadata: {
-      skillspector_version: overrides.version ?? "2.13.7",
+      skillspector_version: overrides.version ?? "2.14.0",
       llm_requested: overrides.llm ?? false,
       llm_available: overrides.llm ?? false,
       llm_provenance: overrides.provenance ?? {
@@ -252,7 +252,7 @@ export function skillSpectorIssue(
   };
 }
 
-/** A Cisco skill-scanner 2.3.2 JSON report in the upstream shape. */
+/** A Cisco skill-scanner 2.3.4 JSON report in the upstream shape. */
 export function ciscoReport(findings: readonly Record<string, unknown>[]): Record<string, unknown> {
   return {
     skill_name: "fixture",

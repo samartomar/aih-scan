@@ -18,11 +18,7 @@ const groupExitPollAttempts = 100;
  * - `containment-failure`: the runner could not prove the tree was gone.
  */
 export type ProcessTerminationV1 =
-  | "timeout"
-  | "abort"
-  | "output-limit"
-  | "residual-descendants"
-  | "containment-failure";
+  "timeout" | "abort" | "output-limit" | "residual-descendants" | "containment-failure";
 
 export type ProcessRunnerOptions = {
   readonly cwd?: string;

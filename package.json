@@ -1,6 +1,6 @@
 {
   "name": "@aihq/scan",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "description": "Content assessment for AI agent content: scan exact bytes without running them, then read, match and verify the results.",
   "repository": {
     "type": "git",
@@ -69,16 +69,16 @@
     "verify": "npm run typecheck && npm run lint && npm run build && npm test && npm run verify:workflow-action-pins"
   },
   "devDependencies": {
-    "@babel/parser": "8.1.3",
-    "@biomejs/biome": "2.6.9",
-    "@types/node": "26.6.11",
+    "@babel/parser": "8.1.9",
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "ajv": "8.20.0",
-    "typescript": "7.0.2",
+    "ajv": "8.21.0",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "smol-toml": "1.9.1",
     "yaml": "2.9.1",
     "zod": "4.6.7"

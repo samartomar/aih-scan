@@ -30,8 +30,9 @@ npm registry, OSV, Fulcio and Rekor traffic at those local services.
 
 ## Analyzer runtimes
 
-SkillSpector 2.13.7 and Cisco skill-scanner 2.3.2 are locked in `tools/analyzers/<tool>`
-(`pyproject.toml` + `uv.lock`). CI uses uv 0.13.10. Provision the runtimes outside `PATH`:
+SkillSpector 2.14.0 and Cisco skill-scanner 2.3.4 are locked in `tools/analyzers/<tool>`
+(`pyproject.toml` + `uv.lock`). CI and the release workflows use uv 0.14.0 (and checks run on
+Node 24.24.0, with release's floating `"24"` tag check retained). Provision the runtimes outside `PATH`:
 
 ```sh
 UV_PROJECT_ENVIRONMENT="$HOME/.cache/aih-scan/skillspector" \

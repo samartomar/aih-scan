@@ -9,8 +9,8 @@ import subprocess
 import tarfile
 
 HERE = Path(__file__).resolve().parent
-UPSTREAM = "c323ad4c43e3c8f2de051572cc25b2711d11e648"
-SOURCE_SHA256 = "ba6db55083e904cd7d44d8b060977eedca5c6463bdb4b0d68681c10a367f5c7d"
+UPSTREAM = "507556b02a3025923859f9e6bc3b539d46ef8c4e"
+SOURCE_SHA256 = "9f71ca25b81d51d9c7cc21ee3cdf43cb385685462247bd71b37b41f7b660e8ff"
 
 
 def digest(path):
@@ -28,7 +28,7 @@ def identity():
               "buildLockSha256": digest(HERE / "uv.lock"),
               "builderRecipeSha256": recipe_digest(HERE / "build.py")}
     build_id = hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    return {**inputs, "version": "2.13.7+aih.1." + build_id}
+    return {**inputs, "version": "2.14.0+aih.1." + build_id}
 
 
 def canonical_wheel(path):
@@ -79,9 +79,9 @@ def main():
     subprocess.run(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "apply", str(HERE / "capacity.patch")], cwd=source, check=True)
     project = source / "pyproject.toml"
     text = project.read_text()
-    if text.count('version = "2.13.7"') != 1:
+    if text.count('version = "2.14.0"') != 1:
         raise ValueError("Unexpected upstream version source")
-    project.write_text(text.replace('version = "2.13.7"', 'version = "' + expected["version"] + '"'))
+    project.write_text(text.replace('version = "2.14.0"', 'version = "' + expected["version"] + '"'))
     (source / "src/skillspector/aih-scan-build.json").write_text(json.dumps(expected, sort_keys=True) + "\n", newline="\r\n")
     environment = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(args.out / "builder"), "SOURCE_DATE_EPOCH": "1793599200"}
     subprocess.run(["uv", "sync", "--project", str(HERE), "--locked", "--no-install-project"], env=environment, check=True)

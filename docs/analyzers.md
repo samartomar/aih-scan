@@ -16,13 +16,14 @@ find these files within an owning item or the source's remaining files.
 
 | Tool | Pinned release | Runs | Counts for coverage |
 |---|---|---|---|
-| SkillSpector | 2.13.7 (NVIDIA/SkillSpector tag `v2.13.7`, commit `c323ad4c43e3c8f2de051572cc25b2711d11e648`) | by default | yes |
-| Cisco skill-scanner | 2.3.2 (PyPI `cisco-ai-skill-scanner==2.3.2`) | only with `--tools …,cisco` | never |
+| SkillSpector | 2.14.0 (NVIDIA/SkillSpector tag `v2.14.0`, commit `507556b02a3025923859f9e6bc3b539d46ef8c4e`) | by default | yes |
+| Cisco skill-scanner | 2.3.4 (PyPI `cisco-ai-skill-scanner==2.3.4`, tag `2.3.4` commit `737309ac2981a3e6a33f917273a65883b6da7041`) | only with `--tools …,cisco` | never |
 
 ## Installing
 
 Both are Python command-line tools. The locked runtimes in `tools/analyzers/` pin every
-dependency (PyPI packages by hash, SkillSpector by commit); install either one with [uv](https://docs.astral.sh/uv/):
+dependency (PyPI packages by hash, SkillSpector by commit); install either one with [uv](https://docs.astral.sh/uv/)
+0.14.0 (the version pinned in CI and release workflows):
 
 ```sh
 UV_PROJECT_ENVIRONMENT=$HOME/.aih-scan/skillspector \
@@ -31,9 +32,26 @@ UV_PROJECT_ENVIRONMENT=$HOME/.aih-scan/cisco \
   uv sync --project tools/analyzers/cisco-skill-scanner --locked --no-install-project
 ```
 
-Without the repository, `uv tool install "skillspector @ git+https://github.com/NVIDIA/SkillSpector@c323ad4c43e3c8f2de051572cc25b2711d11e648"`
-and `uv tool install cisco-ai-skill-scanner==2.3.2` put the commands in `~/.local/bin`
+Without the repository, `uv tool install "skillspector @ git+https://github.com/NVIDIA/SkillSpector@507556b02a3025923859f9e6bc3b539d46ef8c4e"`
+and `uv tool install cisco-ai-skill-scanner==2.3.4` put the commands in `~/.local/bin`
 (unlocked transitive dependencies).
+
+### Locked dependency security refresh
+
+- **SkillSpector lock (79 packages).** Upstream 2.14.0 resolves `langgraph-sdk` 0.4.17 and
+  `langsmith` 0.18.3, which depend on `meteorjson` on non-PyPy Python. Migration note:
+  `meteorjson` 3.13.0 replaces the vulnerable `orjson` 3.13.0 package in the lock;
+  `meteorjson` is Trail of Bits' temporary maintained fork of orjson, with a support window
+  through 2027-05-31, after which upstream dependencies must be re-checked. Upstream also
+  adds `semver` 3.2.2. An OSV query of all 79 locked packages found zero vulnerabilities.
+- **Cisco skill-scanner lock (107 packages).** Resolves `litellm` 1.115.1, which directly
+  depends on `filelock` (resolved here at `filelock` 4.7.0) and `cachetools` (resolved at
+  7.3.6). An OSV query of all 107 locked packages found zero vulnerabilities.
+- **Custom wheel builder lock (7 packages).** The shared maintenance/static builder pins
+  `hatchling==1.33.0`; its OSV query also found zero vulnerabilities.
+
+Scan's own runtime bridges do not import `orjson` or `meteorjson`. Re-check the support
+window and lock again before the temporary fork's support ends.
 
 ## How Scan finds them
 
@@ -130,7 +148,7 @@ file. Logs stay on stderr; truncated, malformed or mixed progress/JSON stdout is
   **Kimi Code CLI.** On POSIX, set `SKILLSPECTOR_PROVIDER=kimi_cli`,
   `SKILLSPECTOR_MODEL=kimi-for-coding` and `AIH_SCAN_AI_EFFORT` to `low`, `high` or
   `max`. For Kimi K3, set `SKILLSPECTOR_MODEL=k3` and `AIH_SCAN_AI_EFFORT=max`.
-  Use Kimi Code CLI 2.7.2 on PATH and sign in to the managed Kimi Code provider.
+  Use Kimi Code CLI 2.11.1 on PATH and sign in to the managed Kimi Code provider.
   The model ID identifies K2.8 Preview for eligible accounts. The default login region is
   `global`. For a mainland China login set `AIH_SCAN_KIMI_REGION=mainland-cn`. Scan uses
   `KIMI_CODE_HOME` when set, otherwise `~/.kimi-code`.
@@ -139,7 +157,17 @@ file. Logs stay on stderr; truncated, malformed or mixed progress/JSON stdout is
   settings that remove all model-callable tools. The Kimi client handles the existing
   OAuth login. Scan verifies the selected model and effort in the Kimi session before
   sending a prompt. Completed evidence records `kimi_cli`, the effective model, the
-  selected effort and `client: { "name": "kimi", "version": "2.7.2" }`.
+  selected effort and `client: { "name": "kimi", "version": "2.11.1" }`.
+  On Kimi 2.11.1, Scan accepts the client's informational `usage_update` ACP session
+  notifications during a prompt turn and still refuses `tool_call` or permission
+  requests so the session stays tool-free. SkillSpector 2.14.0 probes `claude_cli`
+  authentication with `--setting-sources= auth status`; Scan's Kimi `claude` bridge
+  accepts either that exact flag prefix with `auth status` or bare `auth status` for its
+  login check and refuses any other argument shape. New runs and new publisher evidence
+  eligibility require `2.11.1`. For `adaptive-ssd/1` summaries, `validateSummary` and
+  `readSummary` and the published `aih-scan-summary-1.json` schema also accept completed
+  historical reports with `client.version` `"2.7.2"` and refuse other versions such as
+  `"2.7.3"` or `"2.11.2"`.
   The Kimi route reports incomplete analysis when authentication, provider response,
   model or effort selection fails.
 
@@ -163,14 +191,14 @@ file. Logs stay on stderr; truncated, malformed or mixed progress/JSON stdout is
   | Provider | Via | Needs |
   |---|---|---|
   | `claude_cli`, `gemini_cli`, `opencode_cli` | cli | the `claude`, `gemini` or `opencode` CLI on PATH, signed in |
-  | `kimi_cli` | cli | Kimi Code CLI 2.7.2 on PATH, managed sign-in, exact model ID and explicit effort |
+  | `kimi_cli` | cli | Kimi Code CLI 2.11.1 on PATH, managed sign-in, exact model ID and explicit effort |
   | `ollama` | local | a local Ollama service |
   | `openai_compatible` | local for a loopback `SKILLSPECTOR_COMPAT_BASE_URL`, else provider | `SKILLSPECTOR_COMPAT_BASE_URL` and `SKILLSPECTOR_COMPAT_API_KEY` (both required, including for a local service) |
   | `openai`, `anthropic`, `anthropic_proxy`, `azure_openai`, `bedrock`, `nv_build`, `nv_inference` | provider | the provider's key or profile variables |
   | `gemini`, `minimax` | — | available upstream and reported as "AI not available here" by Scan |
 
   An explicit model selection is forwarded unchanged. When no model is selected for
-  `nv_build`, SkillSpector 2.13.7 defaults to `z-ai/glm-5.3-flash`.
+  `nv_build`, SkillSpector 2.14.0 defaults to `z-ai/glm-5.3-flash`.
 
   Scan never picks a provider for you: with `SKILLSPECTOR_PROVIDER` unset (or naming an
   unavailable provider such as `codex_cli`), the result says "AI not available here"
@@ -189,7 +217,7 @@ file. Logs stay on stderr; truncated, malformed or mixed progress/JSON stdout is
   two AI scans with different caps can carry the same identity. A lowered cap still surfaces
   as an inspection gap and leaves the item `partial`. Static mode and prepared publisher
   profiles forward only an allowlist, so ambient caps never apply there.
-  SkillSpector 2.13.7 runs model requests asynchronously through its shared concurrency
+  SkillSpector 2.14.0 runs model requests asynchronously through its shared concurrency
   control (`SKILLSPECTOR_MAX_LLM_CONCURRENCY`). Scan keeps result order for the original
   inputs. A lossless formatting repair can complete; a field-recovered assessment remains
   `partial` even when upstream accepts its formatting-recovery policy. Refusals, unfinished
@@ -220,8 +248,17 @@ file. Logs stay on stderr; truncated, malformed or mixed progress/JSON stdout is
   outside the status also leave the item `partial`: documentation `notices`, caller exclusions
   (`exclude_patterns` / `excluded_file_count`) and any `dependency_inspection` other than the
   untouched default (`enabled: false`, `status: "not_requested"`, no inspected artifacts). A
-  report without that summary is also `partial`, because 2.13.7 always writes it. Scan
-  requests none of these, and malformed values are refused.
+  report without that summary is also `partial`, because 2.14.0 always writes it. Scan
+  requests none of these, and malformed values are refused. SkillSpector 2.14.0's rule ID
+  set is unchanged from 2.13.7 (99 upstream rule IDs, 90 of them mapped in
+  `codes.tools.skillspector` alongside Scan's four `SSD-1`–`SSD-4` mappings for 94 entries
+  total, with zero upstream IDs added or removed). Its `llm_analyzer_base.py` changes from 2.13.7 (moving the
+  `ChatAnthropic`, `BaseChatOpenAI` and `GeminiProvider` imports into the helpers that use
+  them, and logging an escaped `log_label` instead of raw path text) leave the symbols,
+  attributes and method signatures used by Scan's `runtime/provider-batching.py` and
+  `runtime/adaptive-ssd.py` bridges unchanged, and `semantic_security_discovery.py` is
+  unchanged. Both bridges are exercised against real 2.14.0 in the provider batching and
+  maintenance test suites.
 
 ### DeepSeek Flash on Windows
 
@@ -293,30 +330,74 @@ tool's, with cross-tool deduplication: the same code, file and line from two too
 once. Cisco has no confidence field. Its unavailable, failed, timed-out or not-applicable
 outcomes are listed, but Cisco never makes required coverage partial.
 
+In 2.3.4, Scan's category-to-code table (`codes.categories.cisco`) still maps Cisco's 11
+core threat categories (`autonomy_abuse`, `command_injection`, `data_exfiltration`,
+`hardcoded_secrets`, `malware`, `obfuscation`, `prompt_injection`, `supply_chain_attack`,
+`tool_chaining_abuse`, `unauthorized_tool_use`, `unicode_steganography`); a rule ID in
+`toolRuleCodes` would win first, and open-ended rule IDs in other categories such as
+`policy_violation` or `social_engineering` map to `trust.unmapped-rule` and are still
+reported and scored. Real 2.3.4 runs verify category mapping, physical line numbers and
+JSON parsing for pipeline and static findings on CRLF frontmatter and shebang scripts
+with unconventional extensions.
+
+**2.3.4 static coverage and taxonomy changes.** Compared with 2.3.2, Cisco 2.3.4:
+- scans `SKILL.md` frontmatter when line endings are CRLF or when the file has frontmatter
+  and no body, and splits frontmatter on delimiter lines rather than substrings;
+- classifies scripts with a shebang or an unrecognized extension as code;
+- exempts a hidden file only when every hidden directory on its path is benign, and
+  restricts `rm -rf` cleanup exemptions to whole path parts;
+- points pipeline findings at the physical source line, and declares behavioral rule IDs
+  so findings pass its rule contract.
+Files skipped by 2.3.2 can therefore produce new findings in 2.3.4. Findings JSON shape
+is unchanged for Scan (`rule_id`, `category`, `severity`, `title`, `file_path`,
+`line_number`). On Windows, Cisco's static and pipeline analyzers write backslash
+separators in `file_path` (for example `scripts\py.custom`); `ciscoRun` normalizes `\`
+to `/` only when the raw string is not itself an item path, so findings match Scan's
+forward-slash inventory and unknown or outside paths are still dropped.
+
+Cisco 2.3.4 also bundles Cisco AI Security and Safety Taxonomy 2.2.0 (a reduced local
+snapshot of 19 objectives, 41 `AITech` codes and 115 `AISubtech` codes, read once from
+package data and never fetched at runtime). AI Defense PII, PCI and PHI threat mappings
+move from `AITech-8.5`/`8.6`/`8.7` to `AITech-8.3` (Information Disclosure) with sub-techniques
+`AISubtech-8.3.3`, `AISubtech-8.3.4` and `AISubtech-8.3.5`, and 23 retired taxonomy
+references in ATR and PromptGuard rules move to their 2.2.0 codes. Rule IDs, categories
+and severities are unchanged, so Scan's `codeForRule` category mapping and suppressions
+are unaffected; tools that read Cisco's raw `metadata.aitech`/`metadata.aisubtech` fields
+outside Scan's normalized findings would see the 2.2.0 codes.
+
 #### Behavioral analysis does not execute supplied code
 
-`--use-behavioral` is routed because the pinned 2.3.2 documentation and implementation
+`--use-behavioral` is routed because the pinned 2.3.4 documentation and implementation
 establish that it parses and does not run code:
 
-- Upstream documentation at the 2.3.2 commit
-  (`cisco-ai-defense/skill-scanner@f7824651ffeb9b89f7682ddd97d6fba8fe9c10b1`,
+- Upstream documentation at the 2.3.4 commit
+  (`cisco-ai-defense/skill-scanner@737309ac2981a3e6a33f917273a65883b6da7041`,
   `docs/architecture/analyzers/behavioral-analyzer.md`): "uses static code analysis with
   AST parsing and dataflow tracking"; "**No Code Execution**: All analysis is static (AST
   parsing only)"; "Execution model: Static AST/dataflow analysis only (no runtime code
   execution)"; its comparison table lists the behavioral analyzer's code execution as "No".
-- Installed 2.3.2 implementation: `skill_scanner/core/analyzers/behavioral_analyzer.py`
-  ("Detects threats through code analysis without execution"; Python by AST dataflow,
-  shell by lightweight taint tracking). Its parsers use `ast.parse` only
-  (`core/static_analysis/parser/python_parser.py`, `interprocedural/call_graph_analyzer.py`,
-  `context_extractor.py` and the Python shell-semantics modules). Every `subprocess`,
-  `os.system`, `exec`, `eval`, `runpy`, `__import__`, `Popen`, `ctypes` or `pickle.load`
-  occurrence in `core/static_analysis` and the behavioral analyzer is a sink name or pattern
-  used for detection, not a call. `core/analyzer_factory.py` builds the analyzer for
-  `--use-behavioral` with LLM alignment verification left off, so it adds no network use.
-- Scan's own tests run the real 2.3.2 scanner with `--use-behavioral` on fixtures whose
+  The same page states that the runtime-downloaded executable heuristic "does not download
+  or execute anything, read environment values, prove branch reachability, or fully
+  interpret Bash".
+- Installed 2.3.4 implementation: `skill_scanner/core/analyzers/behavioral_analyzer.py`
+  ("Detects threats through code analysis without execution" and "Does NOT execute code -
+  uses static analysis for safety"). Python analysis uses AST/dataflow parsing
+  (`core/static_analysis/parser/python_parser.py:152`, `core/static_analysis/context_extractor.py:314`
+  and `core/static_analysis/interprocedural/call_graph_analyzer.py:106` call `ast.parse`);
+  Bash scripts and Markdown shell fences use static shell taint and download heuristics
+  (`core/static_analysis/bash_taint_tracker.py` and shell-semantics helpers). Subprocess,
+  `os.system`, `exec`/`eval` and network-client names in `core/static_analysis` and the
+  behavioral analyzer appear as sink names or regular-expression detection patterns (and
+  `urllib.parse` URL string parsing in the behavioral analyzer), not execution or network
+  calls. `core/analyzer_factory.py` builds `BehavioralAnalyzer` for `--use-behavioral`
+  without `use_alignment_verification=True` (it leaves that argument at its default
+  `False`), so `self.alignment_orchestrator` stays `None` and no LLM client is constructed.
+  Scan also scrubs `SKILL_SCANNER_LLM_*` variables by its static environment allowlist and
+  never passes `--use-llm` or any LLM endpoint flag.
+- Scan's own tests run the real 2.3.4 scanner with `--use-behavioral` on fixtures whose
   scripts, hooks, package scripts, Python module and compiled module would each leave a
-  sentinel file if anything executed or imported them, with the network removed; no
-  sentinel appears.
+  sentinel file if anything executed or imported them, with the network removed where
+  Linux user/network namespaces (`unshare -rn`) are available; no sentinel appears.
 
 **Supplied `.pyc` files.** Cisco's always-on bytecode analyzer (not the behavioral one)
 checks a supplied `.pyc` against its sibling `.py`: after validating the header it reads
@@ -356,24 +437,30 @@ exercised on Linux x64.
 
 ## Optional TP4 maintenance build
 
-Upstream 2.13.7 retains a fixed 64-finding TP4 limit and reads its 128-source default from
+Upstream 2.14.0 retains a fixed 64-finding TP4 limit and reads its 128-source default from
 `SKILLSPECTOR_TP4_MAX_FILES`. Scan still refuses either TP4 capacity variable on the standard
 release, so its source and finding capacities stay at upstream defaults. Scan also supports a
-separately identified reproducible 2.13.7-based maintenance artifact, documented with its
-patch review in `tools/analyzers/skillspector/maintenance/README.md`. It preserves upstream
-defaults and makes file/finding capacities explicit without editing an installed analyzer.
+separately identified reproducible 2.14.0-based maintenance artifact (version prefix
+`2.14.0+aih.1.`), documented with its patch review in
+`tools/analyzers/skillspector/maintenance/README.md`. It preserves upstream defaults and
+makes file/finding capacities explicit without editing an installed analyzer.
 Prepared profiles bind the exact maintenance version/wheel and requested capacities;
 executable, report and resolved-capacity identities must agree before observations are
-accepted. New scans and prepared profiles do not admit the previous 2.13.3 or 2.13.4
-maintenance wheels. Completed historical summaries and findings remain readable under their original
+accepted. New scans and prepared profiles do not admit the previous 2.13.3, 2.13.4 or
+2.13.7 maintenance wheels. Completed historical summaries and findings remain readable under their original
 producer identities through the existing public readers. Building/installing the
 maintenance artifact and increasing capacities are explicit operator choices; more
-source/batch work can cost more and does not guarantee complete inspection.
+source/batch work can cost more and does not guarantee complete inspection. AI batching
+launches Python with `-I -B` (`-B` explicitly disables bytecode writes because `-I`
+ignores `PYTHONDONTWRITEBYTECODE`), so Scan's own runtime never adds `__pycache__` files
+that would make the next pre-scan `verify.py` file-set check refuse the environment.
 
 ## Optional static parser build
 
-Scan also supports a reviewed build of SkillSpector 2.13.7 with fixes for literal JSON
-keys and TypeScript template literals inside Markdown fences. Build its exact pinned wheel
+Scan also supports a reviewed build of SkillSpector 2.14.0 (version prefix
+`2.14.0+aih.static.1.`) with fixes for literal JSON keys and TypeScript template literals
+inside Markdown fences. Both patches remain necessary on 2.14.0 (10 of 21 static patch
+regression tests still fail on unpatched 2.14.0). Build its exact pinned wheel
 and install it in its own locked environment using the
 [static parser build instructions](https://github.com/samartomar/aih-scan/tree/main/tools/analyzers/skillspector/maintenance/static).
 Set `AIH_SCAN_SKILLSPECTOR` to the absolute path of that environment's `skillspector`

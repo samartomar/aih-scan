@@ -164,9 +164,9 @@ def main():
             os.environ.get("SKILLSPECTOR_MODEL") != MODEL or len(sys.argv) < 3 or
             sys.argv[2] != "scan"):
         raise AdaptiveSsdInferenceError("Invalid adaptive SSD bootstrap configuration")
-    # SkillSpector v2.13.7. Review both upstream files when moving the runtime pin.
+    # SkillSpector v2.14.0. Review both upstream files when moving the runtime pin.
     verify_source(detector, "0e9218573e1a8b597936960d2551a029c2ec62e88fcfd3ca18b5b948247d28ce")
-    verify_source(native, "1b9ed327894c2fb1af0ffd8055cf21dbb87eecef7a662c292b085ab20be6c0b0")
+    verify_source(native, "4d9b43c89f0ac80d41a727911da8dab2e2129c689ff12b2e3bcdaa28a9224c0b")
     socket_path()
     # Only this trusted detector's constructor changes; every other analyzer
     # continues to resolve its original LLMAnalyzerBase.

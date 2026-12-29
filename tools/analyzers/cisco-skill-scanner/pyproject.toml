@@ -1,9 +1,9 @@
 [project]
 name = "aih-scan-cisco-skill-scanner"
 version = "0.0.0"
-description = "Pinned Cisco skill-scanner 2.3.2 runtime for aih-scan (not a package)."
+description = "Pinned Cisco skill-scanner 2.3.4 runtime for aih-scan (not a package)."
 requires-python = ">=3.12,<3.14"
-dependencies = ["cisco-ai-skill-scanner==2.3.2"]
+dependencies = ["cisco-ai-skill-scanner==2.3.4"]
 
 [tool.uv]
 package = false
