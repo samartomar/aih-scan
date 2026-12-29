@@ -126,6 +126,7 @@ jobs:
           PREPARED_JSON: ${{ inputs.prepared_json }}
           PREPARED_SHA256: ${{ vars.SCAN_REPORT_PREPARED_SHA256 }}
           PRODUCER_SHA256: ${{ vars.SCAN_REPORT_PRODUCER_SHA256 }}
+          AIH_SCAN_IMPORT_GITHUB_TOKEN: ${{ github.token }}
         run: |-
           set -euo pipefail
           printf '%s' "$PREPARED_JSON" > "$RUNNER_TEMP/prepared-import.json"

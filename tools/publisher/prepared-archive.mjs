@@ -108,11 +108,15 @@ function publicUrl(value, allowQuery = false) {
   need(!isIP(literal) || publicAddress(literal), "Non-public import address refused");
   return url;
 }
-// No authorization/cookies are sent. Each connection pins only public DNS answers.
-function responseBytes(url, maxBytes, deadline, allowRedirect = false, accept = "application/octet-stream") {
+// Binary downloads and default calls send no authorization/cookies. An explicit githubToken is sent
+// only on api.github.com metadata requests. Each connection pins only public DNS answers.
+function responseBytes(url, maxBytes, deadline, allowRedirect = false, accept = "application/octet-stream", githubToken) {
   return new Promise((resolveBytes, reject) => {
     const fail = (message) => reject(new Error(message));
-    const child = request(url, { headers: { "user-agent": "aih-scan-prepared-import", accept }, timeout: Math.max(1, deadline - Date.now()), lookup(host, options, callback) {
+    const headers = { "user-agent": "aih-scan-prepared-import", accept };
+    if (githubToken !== undefined && new URL(url).hostname === "api.github.com") headers.authorization = `Bearer ${githubToken}`;
+    let timedOut = false;
+    const child = request(url, { headers, timeout: Math.max(1, deadline - Date.now()), lookup(host, options, callback) {
       lookup(host, { all: true, verbatim: true }, (error, answers) => {
         if (error || !answers?.length || answers.some(({ address }) => !publicAddress(address))) { callback(new Error("Non-public import address or DNS failure")); return; }
         if (options.all) callback(null, answers); else callback(null, answers[0].address, answers[0].family);
@@ -121,27 +125,29 @@ function responseBytes(url, maxBytes, deadline, allowRedirect = false, accept = 
       if (allowRedirect && [302, 303, 307, 308].includes(response.statusCode)) {
         const location = response.headers.location; response.destroy(); clearTimeout(timer); resolveBytes({ location }); return;
       }
-      if (response.statusCode !== 200) { response.destroy(); fail("Import response refused (redirects are not followed)"); return; }
+      if (response.statusCode !== 200) { response.destroy(); fail(`Import response refused (HTTP ${response.statusCode} from ${new URL(url).hostname}; redirects are not followed)`); return; }
       let size = 0; const chunks = [];
       response.on("data", (chunk) => { size += chunk.length; if (size > maxBytes) response.destroy(new Error("Import response exceeds byte bound")); else chunks.push(chunk); });
       response.once("error", () => fail("Import response failed or exceeded byte bound"));
       response.once("end", () => { clearTimeout(timer); resolveBytes({ bytes: Buffer.concat(chunks) }); });
     });
-    const timer = setTimeout(() => child.destroy(new Error("Import download timed out")), Math.max(1, deadline - Date.now()));
-    child.once("timeout", () => child.destroy());
-    child.once("error", () => { clearTimeout(timer); fail("Import transport failed"); });
+    const timer = setTimeout(() => { timedOut = true; child.destroy(new Error("Import download timed out")); }, Math.max(1, deadline - Date.now()));
+    child.once("timeout", () => { timedOut = true; child.destroy(); });
+    child.once("error", () => { clearTimeout(timer); fail(timedOut ? `Import download timed out (${new URL(url).hostname})` : `Import transport failed (${new URL(url).hostname})`); });
     child.once("close", () => clearTimeout(timer)); child.end();
   });
 }
-export async function downloadArchive(descriptor, out) {
+export async function downloadArchive(descriptor, out, options = {}) {
   need(/^[0-9a-f]{64}$/.test(descriptor.sha256), "Invalid archive digest");
+  const githubToken = options?.githubToken;
+  need(githubToken === undefined || (typeof githubToken === "string" && githubToken.length >= 1 && githubToken.length <= 512 && /^[\x21-\x7e]+$/.test(githubToken)), "Invalid GitHub metadata token format");
   const deadline = Date.now() + 120000;
   let bytes;
   if (descriptor.githubRelease) {
     validateReleaseAsset(descriptor.githubRelease);
     const asset = descriptor.githubRelease;
     const api = `https://api.github.com/repos/${asset.repository}/releases/assets/${asset.assetId}`;
-    const metadata = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode((await responseBytes(publicUrl(api), 65536, deadline, false, "application/vnd.github+json")).bytes));
+    const metadata = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode((await responseBytes(publicUrl(api), 65536, deadline, false, "application/vnd.github+json", githubToken)).bytes));
     need(metadata.id === asset.assetId && metadata.name === asset.name && metadata.state === "uploaded" && metadata.url === api && Number.isSafeInteger(metadata.size) && metadata.size > 0 && metadata.size <= MAX_ARCHIVE_BYTES, "Public release asset metadata mismatch");
     const browser = publicUrl(metadata.browser_download_url);
     const prefix = `/${asset.repository}/releases/download/`;

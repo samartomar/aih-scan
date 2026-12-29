@@ -501,6 +501,8 @@ archive digest and metadata size must match the downloaded bytes. `prepared-down
 <descriptor.json> <descriptor-sha256> <new-archive-path>` on `candidate.mjs` supports a
 read-only acquisition preflight without importing or executing archive code.
 
+Hosted candidate import passes the job's read-only `github.token` in `AIH_SCAN_IMPORT_GITHUB_TOKEN` and sends it as a Bearer credential **only** on the `api.github.com` asset metadata GET, avoiding unauthenticated shared-runner-IP rate limits. Binary asset downloads (including the `github.com` redirect and `release-assets.githubusercontent.com` signed URL), terminal `url` downloads and default local `downloadArchive` calls never receive a credential, and ambient `GITHUB_TOKEN`/`GH_TOKEN` are never read implicitly. Public anonymous availability is still proven separately by the operation's unauthenticated local `readback` downloads. Metadata refusals report bounded HTTP status and public hostname; transport errors and timeouts report the public hostname without credentials or query strings.
+
 Both forms keep the existing 512 MiB archive bound and two-minute transport budget.
 The budget now covers the whole acquisition, including metadata and the redirect,
 so additional requests cannot each restart the existing timeout. Metadata is bounded
