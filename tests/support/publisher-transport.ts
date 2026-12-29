@@ -10,6 +10,7 @@ export async function publisherTransport(bytes: Uint8Array) {
     redirect:
       "https://release-assets.githubusercontent.com/github-production-release-asset/1336836161/fixture?signature=fixture-query-secret",
     terminalStatus: 200,
+    metadataStatus: 200,
     bytes,
     headers: [] as IncomingHttpHeaders[],
   };
@@ -17,6 +18,7 @@ export async function publisherTransport(bytes: Uint8Array) {
     state.headers.push(request.headers);
     const host = request.headers["x-fixture-host"];
     if (host === "api.github.com") {
+      response.statusCode = state.metadataStatus;
       response.setHeader("content-type", "application/json");
       response.end(
         JSON.stringify({

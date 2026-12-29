@@ -388,6 +388,51 @@ describe("public release acquisition through the real CLI transport boundary", (
       await fixture.close();
     }
   }, 30000);
+
+  it("scopes explicit metadata tokens to api.github.com and bounds refusal diagnostics", async () => {
+    const bytes = Buffer.from("token scoped archive fixture");
+    const fixture = await publisherTransport(bytes);
+    const root = temporary();
+    const descriptor = {
+      format: "aih-scan-prepared-import/1",
+      githubRelease: { repository: "samartomar/aih-scan", assetId: 123, name: "reviewed.tar" },
+      archiveSha256: sha256(bytes),
+      manifestSha256: "b".repeat(64),
+      receiptSha256: "c".repeat(64),
+    };
+    const path = join(root, "import.json");
+    writeFileSync(path, JSON.stringify(descriptor));
+    const run = (out: string, env = {}) =>
+      fixture.run(["prepared-download", path, sha256(readFileSync(path)), join(root, out)], env);
+    const token = "fixture-import-metadata-token";
+    try {
+      await run("token-ok.tar", { AIH_SCAN_IMPORT_GITHUB_TOKEN: token, GITHUB_TOKEN: "ambient-token" });
+      expect(readFileSync(join(root, "token-ok.tar"))).toEqual(bytes);
+      const hops = fixture.state.headers.slice(-3);
+      expect(hops).toHaveLength(3);
+      expect(hops[0]?.authorization).toBe(`Bearer ${token}`);
+      expect(hops[1]?.authorization).toBeUndefined();
+      expect(hops[2]?.authorization).toBeUndefined();
+
+      fixture.state.metadataStatus = 403;
+      try {
+        await run("token-refused.tar", { AIH_SCAN_IMPORT_GITHUB_TOKEN: token });
+        throw new Error("Expected HTTP refusal");
+      } catch (error) {
+        const text = `${String(error)} ${(error as { stderr?: string })?.stderr ?? ""}`;
+        expect(text).toContain("Import response refused (HTTP 403 from api.github.com");
+        expect(text).not.toContain(token);
+      }
+
+      const before = fixture.state.headers.length;
+      await expect(
+        run("bad-token.tar", { AIH_SCAN_IMPORT_GITHUB_TOKEN: "token with spaces" }),
+      ).rejects.toThrow("Invalid GitHub metadata token format");
+      expect(fixture.state.headers).toHaveLength(before);
+    } finally {
+      await fixture.close();
+    }
+  }, 30000);
 });
 
 describe("reviewed source provisioning before candidate intake", () => {

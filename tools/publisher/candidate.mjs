@@ -73,7 +73,7 @@ export async function importPreparedCandidate(bytes, expectedSha256, consumer, o
   const { downloadArchive } = await import("./prepared-archive.mjs");
   const { importCandidate } = await import("./prepared.mjs");
   const archive = `${out}.download.tar`;
-  await downloadArchive({ ...descriptor, sha256: descriptor.archiveSha256 }, archive);
+  await downloadArchive({ ...descriptor, sha256: descriptor.archiveSha256 }, archive, { githubToken: process.env.AIH_SCAN_IMPORT_GITHUB_TOKEN });
   const checked = await importCandidate(archive, descriptor.archiveSha256, descriptor.manifestSha256, descriptor.receiptSha256, consumer, out, descriptor.partialReviewSha256);
   checkProducerReports(context, checked, out);
   writeFileSync(join(out, "prepared-import.json"), `${JSON.stringify({ execution: "local", archiveSha256: descriptor.archiveSha256, manifestSha256: descriptor.manifestSha256, receiptSha256: descriptor.receiptSha256, partialReviewSha256: descriptor.partialReviewSha256, ...(producer ? { producerSha256: producer.sha256 } : {}) })}\n`, { flag: "wx" });
@@ -252,7 +252,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
       process.stdout.write(`${JSON.stringify(result)}\n`);
     } else if (command === "prepared-download" && args.length === 3) {
       const descriptor = validatePreparedImport(readFileSync(args[0]), args[1]);
-      await releaseTransport.downloadArchive({ ...descriptor, sha256: descriptor.archiveSha256 }, args[2]);
+      await releaseTransport.downloadArchive({ ...descriptor, sha256: descriptor.archiveSha256 }, args[2], { githubToken: process.env.AIH_SCAN_IMPORT_GITHUB_TOKEN });
     } else if (command === "producer-source" && args.length === 2) {
       process.stdout.write(`${validateProducerContext(readFileSync(args[0]), args[1]).sourceCommit}\n`);
     } else if (command === "producer-build" && args.length === 4) {
