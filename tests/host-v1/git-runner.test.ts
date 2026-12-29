@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GitContainmentError, runPinnedGit } from "../../src/host/git-runner.js";
 
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 /**
  * The hardened Git runner with real Git: the bounded process-tree runner starts the Git helper,
  * which runs `git` with argument arrays only, an allowlisted environment (no inherited GIT_*,

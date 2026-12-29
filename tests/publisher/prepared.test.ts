@@ -60,7 +60,7 @@ const repo = resolve(import.meta.dirname, "../..");
 const root = mkdtempSync(join(tmpdir(), "scan-prepared-proof-"));
 const hash = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
 let consumer: string, tarball: string, runtime: PreparedRuntime;
-const scanner = { name: "@aihq/scan", version: "0.1.0", tarballSha256: "" };
+const scanner = { name: "@aihq/scan", version: "0.1.5", tarballSha256: "" };
 const assessment = {
   mode: "ai",
   tools: ["aih-trust-lint", "skillspector"],
@@ -231,14 +231,14 @@ describe("prepared manifest and exact inventory", () => {
         {
           tool: "skillspector",
           mode: "ai",
-          version: "2.13.7",
+          version: "2.14.0",
           result: "pass",
           ai: {
             via: "cli",
             provider: "kimi_cli",
             model: "k3",
             effort: "max",
-            client: { name: "kimi", version: "2.7.2" },
+            client: { name: "kimi", version: "2.11.1" },
             ...profileFields,
           },
         },
@@ -644,11 +644,11 @@ it("admits only explicitly reviewed exact partial evidence through hosted intake
         adapters: {
           skillspector: {
             id: "skillspector",
-            version: "2.13.7",
+            version: "2.14.0",
             async run() {
               return {
                 status: "ran",
-                version: "2.13.7",
+                version: "2.14.0",
                 mode: "static",
                 findings: [],
                 ...(coverage === "partial" && { failedPart: "Static command check incomplete" }),
@@ -688,7 +688,7 @@ it("admits only explicitly reviewed exact partial evidence through hosted intake
       {
         receiptSha256,
         summarySha256: hash(original),
-        analyzerVersion: "2.13.7",
+        analyzerVersion: "2.14.0",
         coverage: "partial",
         reason: "failed",
       },
@@ -790,7 +790,7 @@ describe.runIf(process.platform !== "win32")(
   () => {
     function analyzer(folder: string, complete = true) {
       return fakeAnalyzer(folder, "skillspector", {
-        versionText: "SkillSpector v2.13.7",
+        versionText: "SkillSpector v2.14.0",
         outputFlag: "--output",
         report: skillSpectorReport([], {
           llm: complete,
@@ -892,7 +892,7 @@ describe.runIf(process.platform !== "win32")(
     it("exports, imports and verifies complete static evidence while partial static keys stay incomplete", async () => {
       const setup = await prepared({ item: skill }, staticAssessment);
       const ss = fakeAnalyzer(setup.folder, "skillspector", {
-        versionText: "SkillSpector v2.13.7",
+        versionText: "SkillSpector v2.14.0",
         outputFlag: "--output",
         report: skillSpectorReport([]),
       });
@@ -934,7 +934,7 @@ describe.runIf(process.platform !== "win32")(
 
       const partialSetup = await prepared({ item: skill }, staticAssessment);
       const partial = fakeAnalyzer(partialSetup.folder, "skillspector", {
-        versionText: "SkillSpector v2.13.7",
+        versionText: "SkillSpector v2.14.0",
         outputFlag: "--output",
         report: skillSpectorReport([], {
           analyzerStatuses: [{ analyzer_id: "static_patterns_tool_misuse", status: "degraded" }],
@@ -974,7 +974,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const readline = require("node:readline");
 const args = process.argv.slice(2);
-if (args[0] === "--version") { console.log("2.7.2"); process.exit(0); }
+if (args[0] === "--version") { console.log("2.11.1"); process.exit(0); }
 assert.deepEqual(args, ["acp"]);
 const state = process.env.KIMI_CODE_HOME;
 const config = fs.readFileSync(state + "/config.toml", "utf8");
@@ -989,7 +989,7 @@ assert.notEqual(process.env.HOME, ${JSON.stringify(home)});
 const reply = (id, result) => console.log(JSON.stringify({ jsonrpc: "2.0", id, result }));
 readline.createInterface({ input: process.stdin }).on("line", (line) => {
   const { id, method, params } = JSON.parse(line);
-  if (method === "initialize") reply(id, { protocolVersion: 1, agentInfo: { version: "2.7.2" } });
+  if (method === "initialize") reply(id, { protocolVersion: 1, agentInfo: { version: "2.11.1" } });
   else if (method === "session/new") {
     assert.deepEqual(params.mcpServers, []);
     reply(id, { sessionId: "fixture-only", configOptions: [
@@ -1012,7 +1012,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
         { mode: 0o755 },
       );
       const ss = fakeAnalyzer(setup.folder, "skillspector", {
-        versionText: "SkillSpector v2.13.7",
+        versionText: "SkillSpector v2.14.0",
         outputFlag: "--output",
         agentCli: "claude",
         agentModel: "kimi-for-coding",
@@ -1041,7 +1041,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
         provider: "kimi_cli",
         model: "kimi-for-coding",
         effort: "max",
-        client: { name: "kimi", version: "2.7.2" },
+        client: { name: "kimi", version: "2.11.1" },
       });
       const call = ss.calls().find((entry) => entry.args[0] === "scan")!;
       expect(JSON.parse(call.agentStdout!)).toEqual({ findings: [] });
@@ -1091,7 +1091,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
         { mode: 0o755 },
       );
       const ss = fakeAnalyzer(setup.folder, "skillspector", {
-        versionText: "SkillSpector v2.13.7",
+        versionText: "SkillSpector v2.14.0",
         outputFlag: "--output",
         agentCli: "claude",
         report: skillSpectorReport([], {
@@ -1168,7 +1168,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
     it("writes, binds and verifies an operator-supplied revision through scan, export and import", async () => {
       const setup = await prepared({ item: skill }, staticAssessment);
       const ss = fakeAnalyzer(setup.folder, "skillspector", {
-        versionText: "SkillSpector v2.13.7",
+        versionText: "SkillSpector v2.14.0",
         outputFlag: "--output",
         report: skillSpectorReport([]),
       });
@@ -1243,7 +1243,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
       async (secret, effectiveSecret) => {
         const setup = await prepared({ item: skill });
         const ss = fakeAnalyzer(setup.folder, "skillspector", {
-          versionText: "SkillSpector v2.13.7",
+          versionText: "SkillSpector v2.14.0",
           outputFlag: "--output",
           report: skillSpectorReport([], {
             llm: false,
@@ -1626,7 +1626,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
                 entirely_uninspected_files: field === "entirely_uninspected_files" ? 1 : 0,
               };
         const ss = fakeAnalyzer(setup.folder, "skillspector", {
-          versionText: "SkillSpector v2.13.7",
+          versionText: "SkillSpector v2.14.0",
           outputFlag: "--output",
           report: skillSpectorReport([], {
             llm: true,
@@ -1689,7 +1689,7 @@ function answer(prompt, argv) {
 
 it.runIf(process.platform !== "win32" && analyzer !== undefined).each([
   { client: "claude", version: "2.1.285", model: "claude-opus-5-5", effort: "high" },
-  { client: "kimi", version: "2.7.2", model: "k3", effort: "max" },
+  { client: "kimi", version: "2.11.1", model: "k3", effort: "max" },
 ])(
   "batches independent ordinary detector tasks through the real $client subprocess adapter",
   async ({ client, version, model, effort }) => {
@@ -1711,7 +1711,7 @@ it.runIf(process.platform !== "win32" && analyzer !== undefined).each([
 const assert = require("node:assert/strict");
 const argv = process.argv.slice(2);
 if (argv[0] === "--version") { console.log("2.1.285"); process.exit(0); }
-if (argv[0] === "auth") { console.log('{"loggedIn":true}'); process.exit(0); }
+if (argv.join(" ") === "auth status" || argv.join(" ") === "--setting-sources= auth status") { console.log('{"loggedIn":true}'); process.exit(0); }
 assert.equal(argv[0], "-p");
 assert.equal(argv[argv.indexOf("--model") + 1], "claude-opus-5-5");
 assert.equal(argv[argv.indexOf("--effort") + 1], "high");
@@ -1729,14 +1729,14 @@ console.log(answer(fs.readFileSync(0, "utf8"), argv));
 const assert = require("node:assert/strict");
 const readline = require("node:readline");
 const argv = process.argv.slice(2);
-if (argv[0] === "--version") { console.log("2.7.2"); process.exit(0); }
+if (argv[0] === "--version") { console.log("2.11.1"); process.exit(0); }
 assert.deepEqual(argv, ["acp"]);
 const config = fs.readFileSync(process.env.KIMI_CODE_HOME + "/config.toml", "utf8");
 assert.ok(config.includes('model = "k3"') && config.includes('effort = "max"'));
 const send = value => console.log(JSON.stringify({jsonrpc:"2.0", ...value}));
 readline.createInterface({input:process.stdin}).on("line", line => {
   const {id, method, params} = JSON.parse(line);
-  if (method === "initialize") return send({id, result:{protocolVersion:1, agentInfo:{version:"2.7.2"}}});
+  if (method === "initialize") return send({id, result:{protocolVersion:1, agentInfo:{version:"2.11.1"}}});
   if (method === "session/new") {
     assert.deepEqual(params.mcpServers, []);
     return send({id, result:{sessionId:"fixture", configOptions:[
@@ -2009,14 +2009,14 @@ it.runIf(process.platform !== "win32" && Boolean(process.env.AIH_SCAN_TEST_SKILL
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const readline = require("node:readline");
-if (process.argv[2] === "--version") { console.log("2.7.2"); process.exit(0); }
+if (process.argv[2] === "--version") { console.log("2.11.1"); process.exit(0); }
 assert.deepEqual(process.argv.slice(2), ["acp"]);
 const config = fs.readFileSync(process.env.KIMI_CODE_HOME + "/config.toml", "utf8");
 assert.ok(config.includes('model = "k3"') && config.includes('effort = "max"'));
 const send = value => console.log(JSON.stringify({jsonrpc:"2.0", ...value}));
 readline.createInterface({input:process.stdin}).on("line", line => {
   const {id, method, params} = JSON.parse(line);
-  if (method === "initialize") return send({id, result:{protocolVersion:1, agentInfo:{version:"2.7.2"}}});
+  if (method === "initialize") return send({id, result:{protocolVersion:1, agentInfo:{version:"2.11.1"}}});
   if (method === "session/new") {
     assert.deepEqual(params.mcpServers, []);
     return send({id, result:{sessionId:"fixture", configOptions:[
@@ -2097,7 +2097,7 @@ describe("prepared transport and eligibility", () => {
         { tool: "aih-trust-lint", result: "pass" },
         {
           tool: "skillspector",
-          version: "2.13.7",
+          version: "2.14.0",
           result: "pass",
           mode: "ai",
           ai: { via: "provider", provider: "openai_compatible", model: "deepseek-flash" },
@@ -2119,7 +2119,7 @@ describe("prepared transport and eligibility", () => {
       coverage: "complete",
       tools: [
         { tool: "aih-trust-lint", version: "1.0.0", mode: "static", result: "warn" },
-        { tool: "skillspector", version: "2.13.7", mode: "static", result: "pass" },
+        { tool: "skillspector", version: "2.14.0", mode: "static", result: "pass" },
       ],
     };
     const manifest = { assessment: staticAssessment };
@@ -2161,7 +2161,7 @@ describe("prepared transport and eligibility", () => {
         { tool: "aih-trust-lint", result: "pass" },
         {
           tool: "skillspector",
-          version: "2.13.7",
+          version: "2.14.0",
           result: "pass",
           mode: "ai",
           ai: { ...ai, ...patch },
@@ -2315,8 +2315,8 @@ it.runIf(process.env.AIH_SCAN_TEST_SKILLSPECTOR_WHEEL !== undefined)(
             modelTokenLimits: { contextLength: 131072, maxOutputTokens: 8192 },
             skillspector: {
               version:
-                "2.13.7+aih.1.9a867b5e3f4e5142c27bad050c8c72a89cad4d9f21ee7b3157f61d19148952e7",
-              wheelSha256: "934716fbdc5665b94ec6656f046fbdd0cf46eda68cf4b65712563b78bbe9794e",
+                "2.14.0+aih.1.9b8ca79ebbe0a705263c70ffbba3b53b3257ee3a0362b5793b9c2b2dd62b90a9",
+              wheelSha256: "f78f8287ed228182eddf939d334b8c731ece7955c7f015ccc2eecf0a5b39d377",
               tp4: { maxFiles: 256, maxFindings: 256, maxBatches: 256 },
             },
           },
@@ -2331,7 +2331,7 @@ it.runIf(process.env.AIH_SCAN_TEST_SKILLSPECTOR_WHEEL !== undefined)(
       expect(summary.files).toHaveLength(130);
       expect(
         summary.tools.find((tool: { tool: string }) => tool.tool === "skillspector").version,
-      ).toBe("2.13.7+aih.1.9a867b5e3f4e5142c27bad050c8c72a89cad4d9f21ee7b3157f61d19148952e7");
+      ).toBe("2.14.0+aih.1.9b8ca79ebbe0a705263c70ffbba3b53b3257ee3a0362b5793b9c2b2dd62b90a9");
       const sarif = record.sarif
         .map((entry: { path: string }) => readFileSync(join(result.root, entry.path), "utf8"))
         .join("\n");

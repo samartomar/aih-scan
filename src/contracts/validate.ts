@@ -1,4 +1,4 @@
-import { ADAPTIVE_SSD_PROFILE, KIMI_CLIENT_VERSION, KIMI_K3_MODEL } from "./ai-profile.js";
+import { ADAPTIVE_SSD_PROFILE, KIMI_K3_MODEL, KIMI_PROFILE_CLIENT_VERSIONS } from "./ai-profile.js";
 import { formatProblem, formats, type Problem } from "./formats.js";
 import type { FileMode } from "./git-tree.js";
 import { SCAN_KEY_PATTERN } from "./git-tree.js";
@@ -508,7 +508,7 @@ function summaryTool(value: unknown, at: string): SummaryTool {
         provenance.model !== KIMI_K3_MODEL ||
         provenance.effort !== "max" ||
         provenance.client?.name !== "kimi" ||
-        provenance.client.version !== KIMI_CLIENT_VERSION
+        !(KIMI_PROFILE_CLIENT_VERSIONS as readonly string[]).includes(provenance.client.version)
       )
         invalid(`${at}.ai.profile requires the verified Kimi K3/max client`);
       provenance.profile = ADAPTIVE_SSD_PROFILE;

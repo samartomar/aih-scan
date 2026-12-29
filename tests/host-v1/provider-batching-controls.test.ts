@@ -23,7 +23,7 @@ it.runIf(analyzer !== undefined)(
       const bridge = resolve(import.meta.dirname, "../../runtime/provider-batching.py");
       const result = spawnSync(
         python,
-        ["-I", bridge, "2.13.7+mismatch", analyzer, "scan", fixture.root],
+        ["-I", bridge, "2.14.0+mismatch", analyzer, "scan", fixture.root],
         {
           cwd: fixture.root,
           env: {

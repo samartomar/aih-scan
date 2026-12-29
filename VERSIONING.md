@@ -11,8 +11,11 @@ exactly one of:
 - `semver:major` — an incompatible CLI, API, schema or format change.
 
 `0.1.0` introduces the replacement content-assessment contract and uses the
-release tag `v0.1.0`. Historical packages retain their original formats and
-release identities.
+release tag `v0.1.0`. Later releases on this line stay on `0.1.x` and increment
+only the patch component when a new package version is needed, using the smallest
+unused `0.1.x` version (skipping historical npm `0.1.1`–`0.1.4`) and tag
+`v-scan-X.Y.Z`. Historical packages retain their original formats and release
+identities.
 
 `semver:none` work rides the open train but cannot start or bump a package cut. The
 highest package-bearing label in a coherent train determines the version. Related fixes

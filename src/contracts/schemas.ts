@@ -1,4 +1,4 @@
-import { ADAPTIVE_SSD_PROFILE, KIMI_CLIENT_VERSION, KIMI_K3_MODEL } from "./ai-profile.js";
+import { ADAPTIVE_SSD_PROFILE, KIMI_K3_MODEL, KIMI_PROFILE_CLIENT_VERSIONS } from "./ai-profile.js";
 import { formats } from "./formats.js";
 import { GIT_REPOSITORY_URL_PATTERN } from "./git-url.js";
 import { limits } from "./limits.js";
@@ -227,7 +227,7 @@ const summary = {
                     client: {
                       properties: {
                         name: { const: "kimi" },
-                        version: { const: KIMI_CLIENT_VERSION },
+                        version: { enum: [...KIMI_PROFILE_CLIENT_VERSIONS] },
                       },
                     },
                   },

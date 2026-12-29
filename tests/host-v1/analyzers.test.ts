@@ -3,6 +3,7 @@ import { delimiter, join } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { scanWith } from "../../src/host/scan.js";
 import { SKILLSPECTOR_MAINTENANCE_VERSION } from "../../src/host/skillspector.js";
+import { codeForRule, codes } from "../../src/public/contracts.js";
 import { readFindings, readSummary } from "../../src/public/read.js";
 import {
   alive,
@@ -66,7 +67,7 @@ const callerEnv = (extra: Record<string, string> = {}) => ({
 
 function skillspector(report: unknown, extra: Partial<Parameters<typeof fakeAnalyzer>[2]> = {}) {
   return fakeAnalyzer(fixture.root, "skillspector", {
-    versionText: "SkillSpector v2.13.7",
+    versionText: "SkillSpector v2.14.0",
     outputFlag: "--output",
     report,
     ...extra,
@@ -128,7 +129,7 @@ describe("SkillSpector adapter (controlled CLI fixture)", () => {
     expect(standard.summary.coverage).toBe("partial");
     expect(toolOf(standard.summary, "skillspector")).toMatchObject({
       result: "not-run",
-      version: "2.13.7",
+      version: "2.14.0",
     });
     const refused = await run(folder, analyzer, {
       env: { AIH_SCAN_SKILLSPECTOR_STATIC_WHEEL: fixture.path("not-a-wheel.whl") },
@@ -213,7 +214,7 @@ describe("SkillSpector adapter (controlled CLI fixture)", () => {
         ...behaviour,
         versionText: `SkillSpector v${version}`,
       });
-      const { summary } = await run(folder, ss, "hang" in behaviour ? { timeoutMs: 1500 } : {});
+      const { summary } = await run(folder, ss, "hang" in behaviour ? { timeoutMs: 2_500 } : {});
       expect(toolOf(summary, "skillspector")).toMatchObject({ version, reason, result: "not-run" });
     }
   });
@@ -274,7 +275,7 @@ describe("SkillSpector adapter (controlled CLI fixture)", () => {
     expect(call.env.HOME).not.toBe(callerEnv().HOME);
     expect(toolOf(summary, "skillspector")).toEqual({
       tool: "skillspector",
-      version: "2.13.7",
+      version: "2.14.0",
       mode: "static",
       result: "fail",
       counts: { high: 2, medium: 1 },
@@ -390,7 +391,7 @@ describe("SkillSpector adapter (controlled CLI fixture)", () => {
     const old = skillspector(skillSpectorReport([]), { versionText: "SkillSpector v2.12.0" });
     const wrong = await run(folder, old);
     expect(wrong.entry).toMatchObject({
-      notes: ["skillspector: unavailable: the installed SkillSpector is 2.12.0; Scan runs 2.13.7"],
+      notes: ["skillspector: unavailable: the installed SkillSpector is 2.12.0; Scan runs 2.14.0"],
     });
     expect(old.calls().filter((call) => call.args[0] === "scan")).toHaveLength(0);
   });
@@ -1002,7 +1003,7 @@ describe("SkillSpector adapter (controlled CLI fixture)", () => {
       "dependency_inspection missing",
     ],
   ])(
-    "fails closed on %s that a complete 2.13.7 status does not account for",
+    "fails closed on %s that a complete 2.14.0 status does not account for",
     async (_name, completeness, note) => {
       const folder = fixture.folder("unaccounted-2136", skill);
       const report = skillSpectorReport(
@@ -1021,7 +1022,7 @@ describe("SkillSpector adapter (controlled CLI fixture)", () => {
     },
   );
 
-  it("keeps an unrequested 2.13.7 dependency inspection summary complete", async () => {
+  it("keeps an unrequested 2.14.0 dependency inspection summary complete", async () => {
     const folder = fixture.folder("dependency-not-requested", skill);
     const { summary } = await run(folder, skillspector(skillSpectorReport([])));
     expect(summary.coverage).toBe("complete");
@@ -1187,7 +1188,7 @@ describe("SkillSpector adapter (controlled CLI fixture)", () => {
     const folder = fixture.folder("item", skill);
     const ss = skillspector(null, { hang: true });
     const started = Date.now();
-    const { summary } = await run(folder, ss, { timeoutMs: 1_500 });
+    const { summary } = await run(folder, ss, { timeoutMs: 2_500 });
     expect(Date.now() - started).toBeLessThan(8_000);
     expect(summary).toMatchObject({ coverage: "partial", reason: "timeout" });
     const pids = ss.pids();
@@ -1604,7 +1605,7 @@ process.stdout.write(JSON.stringify({ argv: a, updater: process.env.DISABLE_AUTO
 describe("Cisco skill-scanner adapter (controlled CLI fixture)", () => {
   function cisco(report: unknown, extra: Record<string, unknown> = {}) {
     return fakeAnalyzer(fixture.root, "skill-scanner", {
-      versionText: "skill-scanner 2.3.2",
+      versionText: "skill-scanner 2.3.4",
       outputFlag: "--output-json",
       report,
       ...extra,
@@ -1645,7 +1646,7 @@ describe("Cisco skill-scanner adapter (controlled CLI fixture)", () => {
     for (const name of ["HTTPS_PROXY", "PYTHONPATH"]) expect(call.env[name]).toBeUndefined();
     expect(toolOf(named.summary, "cisco")).toMatchObject({
       tool: "cisco",
-      version: "2.3.2",
+      version: "2.3.4",
       mode: "static",
       result: "pass",
     });
@@ -1693,7 +1694,85 @@ describe("Cisco skill-scanner adapter (controlled CLI fixture)", () => {
       .find((text) => text.includes('"name":"cisco"'))!;
     expect(sarif).toContain('"code":"trust.prompt-injection"');
     expect(sarif).toContain('"code":"trust.unmapped-rule"');
-    expect(sarif).toContain('"version":"2.3.2"');
+    expect(sarif).toContain('"version":"2.3.4"');
+  });
+
+  it("normalizes Cisco backslash report paths to Scan inventory paths without admitting outside paths", async () => {
+    const folder = fixture.folder("windows-style-cisco-paths", skill);
+    const cx = cisco(
+      ciscoReport([
+        ciscoFinding(
+          "COMMAND_INJECTION_TEST",
+          "command_injection",
+          "HIGH",
+          "scripts\\install.sh",
+          2,
+        ),
+        ciscoFinding("OUTSIDE_ITEM", "command_injection", "HIGH", "..\\outside.py", 1),
+        ciscoFinding("UNKNOWN_FILE", "command_injection", "HIGH", "scripts\\missing.py", 1),
+      ]),
+    );
+    const { summary, entry } = await run(folder, skillspector(ssReport), {
+      cisco: cx,
+      extra: { tools: ["skillspector", "aih-trust-lint", "cisco"] },
+    });
+    if (entry?.status !== "ok") throw new Error("ok expected");
+    const ciscoSarif = entry.sarifPaths.find((path) =>
+      readFileSync(path, "utf8").includes('"name":"cisco"'),
+    )!;
+    const found = await readFindings(summary, readFileSync(ciscoSarif), summary.scanKey);
+    if (found.status !== "ok") throw new Error("findings expected");
+    const ciscoFindings = found.findings.filter((finding) => finding.tool === "cisco");
+    expect(ciscoFindings).toEqual([
+      expect.objectContaining({
+        ruleId: "COMMAND_INJECTION_TEST",
+        code: "trust.malicious-code",
+        path: "scripts/install.sh",
+        line: 2,
+        part: "code",
+      }),
+    ]);
+  });
+
+  it("passes every codes.categories.cisco category from ciscoRun through to codeForRule in SARIF", async () => {
+    const categories = Object.entries(codes.categories.cisco!);
+    expect(categories).toHaveLength(11);
+    const folder = fixture.folder("all-cisco-categories", {
+      "SKILL.md":
+        "---\nname: category-fixture\ndescription: Maps Cisco categories.\n---\n# Categories\n",
+    });
+    const rows = categories.map(([category], index) =>
+      ciscoFinding(`DYNAMIC_RULE_${index}`, category, "MEDIUM", "SKILL.md", 20 + index),
+    );
+    const { entry, summary } = await run(folder, skillspector(ssReport), {
+      cisco: cisco(ciscoReport(rows)),
+      extra: { tools: ["skillspector", "aih-trust-lint", "cisco"] },
+    });
+    expect(toolOf(summary, "cisco")).toMatchObject({ version: "2.3.4", result: "warn" });
+    if (entry?.status !== "ok") throw new Error("ok expected");
+    const sarifPath = entry.sarifPaths.find((path) =>
+      readFileSync(path, "utf8").includes('"name":"cisco"'),
+    )!;
+    const ciscoSarif = JSON.parse(readFileSync(sarifPath, "utf8"));
+    expect(ciscoSarif.runs).toHaveLength(1);
+    const found = await readFindings(summary, readFileSync(sarifPath), summary.scanKey);
+    if (found.status !== "ok") throw new Error("findings expected");
+    for (const [category, expected] of categories) {
+      const index = categories.findIndex(([name]) => name === category);
+      expect(found.findings, category).toContainEqual(
+        expect.objectContaining({
+          tool: "cisco",
+          ruleId: `DYNAMIC_RULE_${index}`,
+          code: expected,
+          path: "SKILL.md",
+        }),
+      );
+      expect(codeForRule("cisco", `DYNAMIC_RULE_${index}`, category)).toBe(expected);
+    }
+    expect(codeForRule("cisco", "DYNAMIC_UNKNOWN", "policy_violation")).toBe("trust.unmapped-rule");
+    expect(codeForRule("cisco", "DYNAMIC_UNKNOWN", "social_engineering")).toBe(
+      "trust.unmapped-rule",
+    );
   });
 
   describe.each(["unavailable", "failed", "timeout", "not applicable"])(

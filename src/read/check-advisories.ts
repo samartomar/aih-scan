@@ -24,9 +24,7 @@ export interface Advisory {
 }
 
 export type NotCheckedReason =
-  | "internal scope"
-  | "no exact version"
-  | "advisory service unreachable";
+  "internal scope" | "no exact version" | "advisory service unreachable";
 
 type Echo = Readonly<{
   ecosystem: AdvisoryDependency["ecosystem"];
@@ -47,8 +45,7 @@ export type AdvisoryResult =
   | (Echo & Readonly<{ state: "not-checked"; reason: NotCheckedReason }>);
 
 export type CheckAdvisoriesResult =
-  | Readonly<{ status: "ok"; checkedAt: string; results: readonly AdvisoryResult[] }>
-  | Problem;
+  Readonly<{ status: "ok"; checkedAt: string; results: readonly AdvisoryResult[] }> | Problem;
 
 export type AdvisoryFetch = (url: string, init: RequestInit) => Promise<Response>;
 

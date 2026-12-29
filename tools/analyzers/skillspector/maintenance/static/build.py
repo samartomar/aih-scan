@@ -17,9 +17,9 @@ from build import SOURCE_SHA256, UPSTREAM, canonical_wheel, digest, recipe_diges
 PATCHES = ("literal-json.patch", "fenced-typescript.patch")
 PATCHED_MODULES = {
     "src/skillspector/nodes/analyzers/static_patterns_tool_misuse.py":
-        "6af25304aa79a191aeff65212ab4d7e6b22c8146b301e6523c5484baf35fc57b",
+        "8b599e3bd574f4fc17ac3d1ec58c9b3bd06b883a5a3906b39b29bac667e14f5e",
     "src/skillspector/security_reconstruction.py":
-        "e535759a154d352165fa45ef090b78b71cffb629facd992f58ee6d6ca6656a2e",
+        "f6553fb53b4d7bd5811f0c5970e653d40bd6ec9bd71fde44e9d5864073d7f532",
 }
 
 
@@ -35,7 +35,7 @@ def identity():
         "builderRecipeSha256": recipe_digest(HERE / "build.py"),
     }
     encoded = json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()
-    return {**inputs, "version": "2.13.7+aih.static.1." + hashlib.sha256(encoded).hexdigest()}
+    return {**inputs, "version": "2.14.0+aih.static.1." + hashlib.sha256(encoded).hexdigest()}
 
 
 def main():
@@ -71,9 +71,9 @@ def main():
             raise ValueError(f"Reviewed parser source mismatch: {path}")
     project = source / "pyproject.toml"
     text = project.read_text(encoding="utf-8")
-    if text.count('version = "2.13.7"') != 1:
+    if text.count('version = "2.14.0"') != 1:
         raise ValueError("Unexpected upstream version")
-    project.write_text(text.replace('version = "2.13.7"', f'version = "{provenance["version"]}"'),
+    project.write_text(text.replace('version = "2.14.0"', f'version = "{provenance["version"]}"'),
                        encoding="utf-8", newline="\n")
     (source / "src/skillspector/aih-scan-build.json").write_text(
         json.dumps(provenance, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

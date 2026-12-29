@@ -24,7 +24,7 @@ function config(region: string, effort: string, model: string): string {
   const domain = region === "global" ? "kimi.ai" : "kimi.com";
   const baseUrl = `https://api.${domain}/coding/v1`;
   const oauthHost = `https://auth.${domain}`;
-  // Kimi Code 2.7.2 scopes OAuth credential names to the official endpoints.
+  // Kimi Code 2.11.1 scopes OAuth credential names to the official endpoints.
   const oauthKey =
     region === "global"
       ? `oauth/kimi-code-env-${createHash("sha256").update(JSON.stringify({ oauthHost, baseUrl })).digest("hex").slice(0, 16)}`
@@ -178,6 +178,7 @@ async function infer(
               break;
             case "available_commands_update":
             case "session_info_update":
+            case "usage_update":
             case "agent_thought_chunk":
               break;
             case "config_option_update":
@@ -303,7 +304,8 @@ async function main() {
     !supportedKimiSelection(model, effort)
   )
     throw new Error();
-  if (flags.length === 2 && flags[0] === "auth" && flags[1] === "status") {
+  const authFlags = flags[0] === "--setting-sources=" ? flags.slice(1) : flags;
+  if (authFlags.length === 2 && authFlags[0] === "auth" && authFlags[1] === "status") {
     // ACP session creation requires a signed-in client and checks the selected configuration.
     process.stdout.write(await infer(binary, home, scratch, effort, region, model));
     return;

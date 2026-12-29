@@ -6,7 +6,7 @@ import { readSummary } from "../../src/public/read.js";
 import { type GitFixture, gitRepository, remoteUrl, serveGit } from "../support/git-fixture-v1.js";
 import { type FixtureRoot, fixtureRoot } from "../support/scan-v1-fixture.js";
 
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 let fixture: FixtureRoot;
 let repo: GitFixture;

@@ -10,7 +10,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 const root = resolve(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8").replace(/\r\n/gu, "\n");
@@ -311,7 +313,7 @@ describe("@aihq/scan release boundary (#12)", () => {
     const manifest = JSON.parse(read("package.json")) as Record<string, unknown>;
     expect(manifest).toMatchObject({
       name: "@aihq/scan",
-      version: "0.1.0",
+      version: "0.1.5",
       files: [
         "dist",
         "schemas",
@@ -355,11 +357,11 @@ describe("@aihq/scan release boundary (#12)", () => {
       version: string;
       packages: Record<string, { version?: string }>;
     };
-    expect(lock.version).toBe("0.1.0");
-    expect(lock.packages[""]?.version).toBe("0.1.0");
+    expect(lock.version).toBe("0.1.5");
+    expect(lock.packages[""]?.version).toBe("0.1.5");
     for (const retired of ["node_modules/@sigstore/verify", "node_modules/@sigstore/bundle"])
       expect(lock.packages[retired], retired).toBeUndefined();
-    expect(read("src/public/package-identity.ts")).toContain('version: "0.1.0"');
+    expect(read("src/public/package-identity.ts")).toContain('version: "0.1.5"');
     expect(existsSync(resolve(root, "LICENSE"))).toBe(true);
     expect(existsSync(resolve(root, "README.md"))).toBe(true);
     expect(existsSync(resolve(root, "src/index.ts"))).toBe(false);

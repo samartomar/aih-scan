@@ -9,10 +9,10 @@ UV_PROJECT_ENVIRONMENT="$runtimes/cisco-skill-scanner" \
 "$runtimes/skillspector/bin/skillspector" --version
 "$runtimes/cisco-skill-scanner/bin/skill-scanner" --version
 
-source="$runtimes/SkillSpector-c323ad4c43e3c8f2de051572cc25b2711d11e648.tar.gz"
+source="$runtimes/SkillSpector-507556b02a3025923859f9e6bc3b539d46ef8c4e.tar.gz"
 curl --fail --silent --show-error --location --output "$source" \
-  "https://codeload.github.com/NVIDIA/SkillSpector/tar.gz/c323ad4c43e3c8f2de051572cc25b2711d11e648"
-echo "ba6db55083e904cd7d44d8b060977eedca5c6463bdb4b0d68681c10a367f5c7d  $source" | sha256sum --check --strict
+  "https://codeload.github.com/NVIDIA/SkillSpector/tar.gz/507556b02a3025923859f9e6bc3b539d46ef8c4e"
+echo "9f71ca25b81d51d9c7cc21ee3cdf43cb385685462247bd71b37b41f7b660e8ff  $source" | sha256sum --check --strict
 {
   echo "AIH_SCAN_TEST_SKILLSPECTOR=$runtimes/skillspector/bin/skillspector"
   echo "AIH_SCAN_TEST_SKILL_SCANNER=$runtimes/cisco-skill-scanner/bin/skill-scanner"

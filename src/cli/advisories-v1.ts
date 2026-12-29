@@ -52,8 +52,7 @@ export const advisoriesUsage = `${[
 ].join("\n")}\n`;
 
 type Target =
-  | Readonly<{ type: "summary"; path: string }>
-  | Readonly<{ type: "source"; source: TargetSource }>;
+  Readonly<{ type: "summary"; path: string }> | Readonly<{ type: "source"; source: TargetSource }>;
 
 function targetOf(spelling: string, cwd: string, ref: string | undefined): Target {
   if (spelling.startsWith("mcp-url:"))

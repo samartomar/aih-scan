@@ -32,11 +32,11 @@ import {
 } from "./kimi-inference.js";
 import type { AssessItem, ToolAdapter, ToolContext, ToolFinding, ToolRun } from "./tools.js";
 
-/** The SkillSpector release Scan runs (NVIDIA/SkillSpector tag v2.13.7). */
-export const SKILLSPECTOR_VERSION = "2.13.7";
+/** The SkillSpector release Scan runs (NVIDIA/SkillSpector tag v2.14.0). */
+export const SKILLSPECTOR_VERSION = "2.14.0";
 /** Exact source/archive/patch/runtime-lock/build-lock/builder-recipe maintenance identity. */
 export const SKILLSPECTOR_MAINTENANCE_VERSION =
-  "2.13.7+aih.1.9a867b5e3f4e5142c27bad050c8c72a89cad4d9f21ee7b3157f61d19148952e7";
+  "2.14.0+aih.1.9b8ca79ebbe0a705263c70ffbba3b53b3257ee3a0362b5793b9c2b2dd62b90a9";
 /** Selects an exact SkillSpector executable, or `none` to disable it. */
 export const SKILLSPECTOR_VARIABLE = "AIH_SCAN_SKILLSPECTOR";
 /** Opts static assessment into the reviewed parser wheel installed beside the launcher. */
@@ -54,7 +54,7 @@ function staticArtifact(): { version: string; wheelSha256: string } {
   const pin = JSON.parse(readFileSync(STATIC_ARTIFACT, "utf8"));
   if (
     typeof pin?.version !== "string" ||
-    !/^2\.13\.7\+aih\.static\.1\.[a-f0-9]{64}$/u.test(pin.version) ||
+    !/^2\.14\.0\+aih\.static\.1\.[a-f0-9]{64}$/u.test(pin.version) ||
     typeof pin.wheelSha256 !== "string" ||
     !/^[a-f0-9]{64}$/u.test(pin.wheelSha256)
   )
@@ -104,7 +104,7 @@ type Requirement = Readonly<{
   cli?: string;
 }>;
 
-/** The SkillSpector 2.13.7 providers Scan passes through, and what each needs to be set up. */
+/** The SkillSpector 2.14.0 providers Scan passes through, and what each needs to be set up. */
 const PROVIDERS: Readonly<Record<string, Requirement>> = Object.freeze({
   openai: { via: "provider", variables: [["OPENAI_API_KEY"]] },
   anthropic: { via: "provider", variables: [["ANTHROPIC_API_KEY"]] },
@@ -130,7 +130,7 @@ const PROVIDERS: Readonly<Record<string, Requirement>> = Object.freeze({
   opencode_cli: { via: "cli", cli: "opencode" },
 });
 const DISABLED_UPSTREAM = new Set(["antigravity_cli"]);
-/** Providers SkillSpector 2.13.7 offers that Scan does not pass through yet. */
+/** Providers SkillSpector 2.14.0 offers that Scan does not pass through yet. */
 const UNSUPPORTED_BY_SCAN = new Set(["gemini", "minimax"]);
 
 const isSet = (env: HostEnv, name: string) => {
@@ -757,7 +757,7 @@ function aiProvenance(
 }
 
 /**
- * Turns one SkillSpector 2.13.7 JSON report into Scan's tool run. Findings keep SkillSpector's
+ * Turns one SkillSpector 2.14.0 JSON report into Scan's tool run. Findings keep SkillSpector's
  * rule id, severity and confidence; ordinary findings are placed at their primary location's
  * file and line, which must be an item file routed to SkillSpector (Text, Code or Config).
  * Archive findings use the exact outer file with `part: none` and retain member details in text.
@@ -911,7 +911,7 @@ export interface SkillSpectorOptions {
 export type PreparedBatching = Readonly<{ port: number; token: string }>;
 
 /**
- * The SkillSpector adapter: runs the installed SkillSpector 2.13.7 CLI natively (Windows
+ * The SkillSpector adapter: runs the installed SkillSpector 2.14.0 CLI natively (Windows
  * included) over Scan's read-only working copy, under the tool time limit and the caller's
  * cancellation, with its whole process tree contained and removed.
  */
@@ -1111,7 +1111,16 @@ async function runInstalled(
         version,
         "AI batching requires SkillSpector's Python environment and Scan's analyzer bridge",
       );
-    argv = Object.freeze([python, "-I", "-X", "utf8", bootstrap, version, ...invocation.argv]);
+    argv = Object.freeze([
+      python,
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      bootstrap,
+      version,
+      ...invocation.argv,
+    ]);
   }
   const result = await runAnalyzer(argv, {
     cwd: invocation.cwd,

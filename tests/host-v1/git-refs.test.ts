@@ -6,6 +6,8 @@ import { classifyScanTarget, parseGitRef } from "../../src/cli/git-source.js";
 import { acquireGit } from "../../src/host/acquire-git.js";
 import { type GitFixture, gitRepository, remoteUrl, serveGit } from "../support/git-fixture-v1.js";
 
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 /**
  * How a Git source's ref resolves, against a local fixture repository answered at the process
  * boundary (no network): the default HEAD, short names that are a branch or a tag, qualified

@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.1.5
+
+`0.1.5` continues the `0.1.x` replacement content-assessment contract line introduced
+by `0.1.0` (owner direction: stay on `0.1.x` and increment the patch only when needed;
+`0.1.1`–`0.1.4` were historical npm versions, so `0.1.5` is the smallest unused patch).
+It refreshes the pinned analyzers, verified Kimi client and locked
+dependencies without changing the public `/host`, `/read` or `/contracts` export sets or
+any `aih-scan-*/1`, `aih-risk/1`, `aih-codes/1` format identifier.
+
+### Changed
+
+- Primary analyzer updated to SkillSpector 2.14.0 (tag `v2.14.0`, commit
+  `507556b02a3025923859f9e6bc3b539d46ef8c4e`). Its rule ID set is unchanged (99 upstream
+  rule IDs, 90 of them mapped in `codes.tools.skillspector` plus Scan's four `SSD-*`
+  mappings, with zero upstream IDs added or removed). Upstream TP4 still caps
+  findings at 64 and defaults to 128 sources; the standard release keeps those caps and
+  still refuses ambient TP4 capacity controls. Scan's batching and adaptive SSD bridges
+  are verified against 2.14.0's `llm_analyzer_base.py` and unchanged
+  `semantic_security_discovery.py`.
+- Optional Cisco skill-scanner updated to 2.3.4 (tag `2.3.4` commit
+  `737309ac2981a3e6a33f917273a65883b6da7041`). New static coverage scans `SKILL.md`
+  frontmatter with CRLF line endings or no body, classifies shebang scripts and
+  unrecognized extensions as code, and tightens hidden-file and `rm -rf` exemptions.
+  Its bundled Cisco AI taxonomy snapshot moves to 2.2.0 (PII/PCI/PHI map to `AITech-8.3`
+  and `AISubtech-8.3.3`, `8.3.4`, `8.3.5` instead of `AITech-8.5`, `8.6`, `8.7`); rule IDs,
+  categories and severities are unchanged. `--use-behavioral` remains static AST,
+  dataflow and shell-taint analysis with no code execution or LLM network calls.
+- Verified Kimi Code CLI client updated to 2.11.1 for `kimi_cli` tool-free ACP inference.
+  The ACP turn accepts Kimi's informational `usage_update` notifications; `tool_call` or
+  other unapproved notifications still fail closed. The `adaptive-ssd/1` summary contract
+  (`validateSummary`/`readSummary` and published `aih-scan-summary-1.json` schema) accepts
+  both current `client.version` `"2.11.1"` and completed historical `"2.7.2"` reports and
+  refuses other versions such as `"2.7.3"` and `"2.11.2"`. New publisher evidence
+  eligibility requires `2.11.1`.
+- Rebuilt and reproducibly verified the separately identified SkillSpector maintenance
+  (`2.14.0+aih.1.…`, capacity patch unchanged) and static parser
+  (`2.14.0+aih.static.1.…`, literal-JSON and fenced-TypeScript patches both still required)
+  wheels from the authenticated 2.14.0 source archive with Hatchling 1.33.0. Identical
+  wheels and receipts were produced on Windows with separate `UV_CACHE_DIR`s and on Linux.
+  New scans and prepared profiles admit only the pinned 2.14.0 standard, maintenance and
+  static identities; completed historical summaries (including earlier maintenance
+  producers) remain readable by public readers under their recorded identities.
+- Dependency security refresh: `@modelcontextprotocol/server` 2.6.0; development pins
+  `ajv` 8.21.0, `@biomejs/biome` 2.6.12, `typescript` 7.1.2, `@babel/parser` 8.1.9 and
+  `@types/node` 26.6.12; CI and provisioning use uv 0.14.0 (checks run on Node 24.24.0).
+  The SkillSpector lock moves `langsmith` to 0.18.3 and `langgraph-sdk` to 0.4.17, which
+  depend on `meteorjson` 3.13.0 instead of vulnerable `orjson` 3.13.0 (`meteorjson` is
+  Trail of Bits' temporary maintained fork during its support window through 2027-05-31).
+  The Cisco lock moves to `litellm` 1.115.1 (bringing `filelock` 4.7.0) and `cachetools`
+  7.3.6. OSV queries of all three Python locks and `npm audit --audit-level=high` reported
+  zero known vulnerabilities.
+
 ## 0.1.0
 
 `0.1.0` replaces the earlier `@aihq/scan` package with one content-assessment contract. It

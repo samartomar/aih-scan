@@ -5,12 +5,7 @@
  */
 
 export type TrustLintPathKindV1 =
-  | "file"
-  | "directory"
-  | "symlink"
-  | "escaping"
-  | "other"
-  | "absent";
+  "file" | "directory" | "symlink" | "escaping" | "other" | "absent";
 
 export interface TrustLintTreeEntryV1 {
   readonly relativePath: string;

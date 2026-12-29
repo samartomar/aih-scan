@@ -8,6 +8,8 @@ import { hostNameProblem, readFolder } from "../../src/host/snapshot.js";
 import { gitRepository, remoteUrl, serveGit } from "../support/git-fixture-v1.js";
 import { type FixtureRoot, fixtureRoot } from "../support/scan-v1-fixture.js";
 
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 let fixture: FixtureRoot;
 beforeEach(() => {
   fixture = fixtureRoot("aih-scan-v1-names-");

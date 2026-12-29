@@ -7,6 +7,7 @@ import {
   schemas,
   validateRequest,
   validateSource,
+  validateSummary,
   validateWithdrawn,
 } from "../../src/public/contracts.js";
 import { readSummary } from "../../src/public/read.js";
@@ -242,21 +243,26 @@ describe("summary and withdrawal schemas", () => {
       provider: "kimi_cli",
       model: "k3",
       effort: "max",
-      client: { name: "kimi", version: "2.7.2" },
+      client: { name: "kimi", version: "2.11.1" },
       profile: "adaptive-ssd/1",
     };
-    const profileRead = readSummary(encode(withAi(adaptive)));
-    expect(
-      profileRead.status === "ok" &&
-        profileRead.summary.tools.find((tool) => tool.tool === "skillspector")?.ai,
-    ).toEqual(adaptive);
-    expect(ajv(withAi(adaptive))).toBe(true);
+    for (const version of ["2.7.2", "2.11.1"]) {
+      const versioned = { ...adaptive, client: { name: "kimi", version } };
+      expect(validateSummary(withAi(versioned)).status, version).toBe("ok");
+      const profileRead = readSummary(encode(withAi(versioned)));
+      expect(
+        profileRead.status === "ok" &&
+          profileRead.summary.tools.find((tool) => tool.tool === "skillspector")?.ai,
+      ).toEqual(versioned);
+      expect(ajv(withAi(versioned)), version).toBe(true);
+    }
     for (const property of [{ tool: "cisco" }, { mode: "static" }]) {
       const report = withAi(adaptive);
       Object.assign(
         report.tools.find((entry: { tool: string }) => entry.tool === "skillspector"),
         property,
       );
+      expect(validateSummary(report).status).toBe("invalid");
       expect(readSummary(encode(report)).status).not.toBe("ok");
       expect(ajv(report)).toBe(false);
     }
@@ -268,6 +274,7 @@ describe("summary and withdrawal schemas", () => {
       { ...adaptive, effort: "high" },
       { ...adaptive, client: undefined },
       { ...adaptive, client: { name: "kimi", version: "2.7.3" } },
+      { ...adaptive, client: { name: "kimi", version: "2.11.2" } },
       { ...cli, effort: "" },
       { ...cli, effort: "Medium!" },
       { ...cli, client: { name: "claude" } },
