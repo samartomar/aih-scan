@@ -406,7 +406,10 @@ describe("public release acquisition through the real CLI transport boundary", (
       fixture.run(["prepared-download", path, sha256(readFileSync(path)), join(root, out)], env);
     const token = "fixture-import-metadata-token";
     try {
-      await run("token-ok.tar", { AIH_SCAN_IMPORT_GITHUB_TOKEN: token, GITHUB_TOKEN: "ambient-token" });
+      await run("token-ok.tar", {
+        AIH_SCAN_IMPORT_GITHUB_TOKEN: token,
+        GITHUB_TOKEN: "ambient-token",
+      });
       expect(readFileSync(join(root, "token-ok.tar"))).toEqual(bytes);
       const hops = fixture.state.headers.slice(-3);
       expect(hops).toHaveLength(3);

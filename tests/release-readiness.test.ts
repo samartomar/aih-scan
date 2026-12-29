@@ -437,7 +437,7 @@ describe("@aihq/scan release boundary (#12)", () => {
     const workflow = read(".github/workflows/scan-report-candidate-upload.yml");
     expect(workflow).toContain("node tools/publisher/candidate.mjs sources");
     expect(workflow).toContain("vars.SCAN_REPORT_SOURCES_SHA256");
-    expect(workflow).toContain("AIH_SCAN_IMPORT_GITHUB_TOKEN: ${{ github.token }}");
+    expect(workflow).toContain(["AIH_SCAN_IMPORT_GITHUB_TOKEN: $", "{{ github.token }}"].join(""));
     expect(workflow).toContain("npm pack --ignore-scripts --json");
     expect(workflow).toContain(
       'npm install --ignore-scripts --no-audit --no-fund --save-exact "$tarball"',
