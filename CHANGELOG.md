@@ -6,11 +6,17 @@
 by `0.1.0` (owner direction: stay on `0.1.x` and increment the patch only when needed;
 `0.1.1`–`0.1.4` were historical npm versions, so `0.1.5` is the smallest unused patch).
 It refreshes the pinned analyzers, verified Kimi client and locked
-dependencies without changing the public `/host`, `/read` or `/contracts` export sets or
+dependencies and raises the per-tool time limit for large minified vendor files without
+changing the public `/host`, `/read` or `/contracts` export sets or
 any `aih-scan-*/1`, `aih-risk/1`, `aih-codes/1` format identifier.
 
 ### Changed
 
+- Per-tool time limit (`limits.tool.timeoutMs` in `aih-scan-limits/1`) raised from 10
+  minutes (`600_000` ms) to 15 minutes (`900_000` ms) so static analysis can finish on
+  items containing multi-megabyte minified vendor bundles. Tools that still exceed
+  the deadline remain `not-run` with reason `timeout`; completeness, risk labels and
+  format identifiers are unchanged.
 - Primary analyzer updated to SkillSpector 2.14.0 (tag `v2.14.0`, commit
   `507556b02a3025923859f9e6bc3b539d46ef8c4e`). Its rule ID set is unchanged (99 upstream
   rule IDs, 90 of them mapped in `codes.tools.skillspector` plus Scan's four `SSD-*`

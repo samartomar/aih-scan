@@ -310,7 +310,7 @@ are absent.
 | --- | --- |
 | `reference_missing` | Verify the referenced path against the exact prepared input. Correct a genuinely omitted companion through the owning source or declaration, then prepare the resulting key. A reference-only advisory stays visible when the analyzer confirms completeness or exact accounting attributes the remaining omissions to the disabled dependency OSV lookup with its recorded zero-second limit. |
 | `static_parse_limit`, referenced content left uninspected, or degraded inspection | Reproduce using the same verified analyzer and bytes in static mode. A source correction or verified parser improvement can change the outcome. Repeating AI alone cannot repair a persistent static inspection gap. |
-| Tool `not-run` with reason `timeout` | The published deadline is ten minutes for one tool on one item. Check static work, routed input, host pressure and the effective analyzer/provider configuration first. A timeout cannot establish which provider requests started, completed or incurred usage. |
+| Tool `not-run` with reason `timeout` | The published deadline is fifteen minutes for one tool on one item. Check static work, routed input, host pressure and the effective analyzer/provider configuration first. A timeout cannot establish which provider requests started, completed or incurred usage. |
 | Provider, model or AI inspection failure | Confirm the provider, client version where applicable, model, effort and assessment profile. Reproduce configuration and batching capability offline where possible. A recovered static result is evidence about static inspection only. |
 
 Record the provider, model and assessment profile when estimating a retry. Concurrency and model context length alone cannot establish request counts or account usage. Retain verified complete observations and select only the exact items that need recovery.
@@ -455,7 +455,7 @@ links, special entries, duplicate/traversing paths, corrupted headers and unexpe
 files are refused before any output is eligible.
 
 The existing 512 MiB candidate archive bound remains. Scan's input limits apply per
-item/request (500 MiB, 50,000 files), and its ten-minute per-tool/item limit remains.
+item/request (500 MiB, 50,000 files), and its fifteen-minute per-tool/item limit remains.
 The candidate job remains 120 minutes and signing jobs 30 minutes. Select explicit
 smaller batches as needed for bytes and measured signing time; there is no new fixed
 campaign or key-count cap. The legacy sources route retains its 64-descriptor limit.
@@ -603,7 +603,7 @@ maintenance profile, and forwards only requested settings. Standard upstream 2.1
 satisfy this profile: it retains a fixed finding capacity and does not emit the
 maintenance resolved-capacity metadata. The previous 2.13.3, 2.13.4 and 2.13.7 maintenance
 wheels are not accepted for a new profile. Omitted profiles retain upstream defaults and existing
-configuration identities. Incomplete results, findings/scoring and ten-minute tool deadline
+configuration identities. Incomplete results, findings/scoring and the published tool deadline
 are unchanged.
 
 Completed outputs from an older producer remain unchanged and readable under their original

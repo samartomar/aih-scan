@@ -73,7 +73,7 @@ result's notes). Nothing is run from the scanned content.
 Each item is copied into Scan's own read-only working copy; the analyzers read only that
 copy. Each analyzer runs natively (no Docker, Windows included) as one shell-free child
 process whose whole process tree is contained (a POSIX process group, or a Windows Job
-Object with kill-on-close), limited to ten minutes per tool and item, and ended at once
+Object with kill-on-close), limited to fifteen minutes per tool and item, and ended at once
 when you cancel. A timeout is `not-run` with reason `timeout` and makes that item
 `partial`; cancelling returns `cancelled` and keeps the finished results. Reports are
 written to a private scratch folder outside the working copy and the output folder, read
@@ -222,7 +222,7 @@ file. Logs stay on stderr; truncated, malformed or mixed progress/JSON stdout is
   inputs. A lossless formatting repair can complete; a field-recovered assessment remains
   `partial` even when upstream accepts its formatting-recovery policy. Refusals, unfinished
   or unusable AI responses remain incomplete inspection and distinct from security findings.
-  Scan's ten-minute per-tool deadline remains the outer bound, even though this
+  Scan's fifteen-minute per-tool deadline remains the outer bound, even though this
   upstream release defaults to an eighteen-minute workflow deadline. Large inputs can
   still time out; parallel execution does not guarantee completion within Scan's limit.
 - **Results.** SkillSpector's rule id, severity and confidence are kept; each ordinary finding
