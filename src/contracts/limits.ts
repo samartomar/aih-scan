@@ -29,7 +29,7 @@ export const limits = Object.freeze({
   }),
   tool: Object.freeze({
     /** One tool on one item; over it the tool is `not-run` with reason `timeout`. */
-    timeoutMs: 10 * 60 * 1000,
+    timeoutMs: 15 * 60 * 1000,
   }),
   output: Object.freeze({
     /** Code points kept of one finding's text (`readFindings`); longer text is cut. */

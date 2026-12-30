@@ -297,7 +297,7 @@ private unless `--include-private`. See [docs/advisories.md](docs/advisories.md)
 
 Published in `/contracts` (`limits`): source size 500 MB, 50,000 files, 50 MB per file,
 path length 1,024, folder depth 64, 20,000 items found — over any of them the scan is
-`refused`, writes nothing and exits 2. One tool on one item has 10 minutes; past that the
+`refused`, writes nothing and exits 2. One tool on one item has 15 minutes; past that the
 tool is `not-run` (`timeout`) and the item `partial`. A limit is never SAFE and never an
 empty clean result.
 

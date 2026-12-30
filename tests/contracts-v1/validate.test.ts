@@ -345,7 +345,7 @@ describe("codes and limits", () => {
       depth: 64,
       items: 20_000,
     });
-    expect(limits.tool.timeoutMs).toBe(600_000);
+    expect(limits.tool.timeoutMs).toBe(900_000);
     expect(limits.output).toMatchObject({ findingText: 500, findingPath: 1024 });
   });
 });
